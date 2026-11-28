@@ -60,3 +60,6 @@ app.*.map.json
 # Firebase service account credentials
 *service-account*.json
 *firebase-adminsdk*.json
+
+# Android generated build files
+/android/build/
