@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
+
 import 'core/constants/app_branding.dart';
 import 'core/theme/app_theme.dart';
-import 'views/theme_preview_screen.dart';
+import 'views/auth/login_screen.dart';
 
 void main() {
   runApp(const SmartCookApp());
@@ -17,7 +17,7 @@ class SmartCookApp extends StatelessWidget {
       title: AppBranding.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const ThemePreviewScreen(),
+      home: const LoginScreen(),
     );
   }
 }
