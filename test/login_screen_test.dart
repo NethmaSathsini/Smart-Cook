@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_cook/core/constants/app_branding.dart';
 import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/auth/login_screen.dart';
+import 'package:smart_cook/views/auth/register_screen.dart';
 
 Widget buildTestApp() {
   return MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen());
@@ -147,21 +148,19 @@ void main() {
       );
     });
 
-    testWidgets('WT10.7 - Handles register button interaction', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('WT10.7 - Register link opens Register Screen', (tester) async {
       await tester.pumpWidget(buildTestApp());
-
-      final registerButton = find.widgetWithText(TextButton, 'Register');
-
-      await tester.ensureVisible(registerButton);
-      await tester.tap(registerButton);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Registration screen is not available yet.'),
-        findsOneWidget,
-      );
+      final registerLink = find.widgetWithText(TextButton, 'Register');
+
+      await tester.ensureVisible(registerLink);
+      await tester.tap(registerLink);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegisterScreen), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('WT10.8 - Supports small screen layout', (

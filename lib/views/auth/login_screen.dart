@@ -6,6 +6,7 @@ import '../../core/theme/app_typography.dart';
 import '../../widgets/common/custom_text_field.dart';
 import '../../widgets/common/password_field.dart';
 import '../../widgets/common/primary_button.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -69,13 +70,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleRegister() {
+    FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Registration screen is not available yet.'),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (context) => const RegisterScreen()));
   }
 
   @override
