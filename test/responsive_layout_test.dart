@@ -4,6 +4,9 @@ import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/home/home_screen.dart';
 import 'package:smart_cook/views/navigation/main_navigation_screen.dart';
 import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
+import 'package:smart_cook/views/recipes/recipe_collection_screen.dart';
+import 'package:smart_cook/widgets/recipe/recipe_card.dart';
+import 'package:smart_cook/widgets/common/empty_state.dart';
 
 Widget buildTestApp({double textScale = 1.0, bool includeNavigation = false}) {
   return MaterialApp(
@@ -48,6 +51,65 @@ Future<void> verifyHomeLayout(
 
   expect(find.text('Featured Recipes'), findsOneWidget);
   expect(find.byType(KitchenSummaryCard), findsNWidgets(4));
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> verifyRecipeCollectionLayout(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1.0,
+}) async {
+  await configureScreen(tester, size);
+
+  await tester.pumpWidget(
+    buildTestApp(textScale: textScale, includeNavigation: true),
+  );
+
+  await tester.pumpAndSettle();
+
+  final recipesTab = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text('Recipes'),
+  );
+
+  await tester.tap(recipesTab);
+  await tester.pumpAndSettle();
+
+  expect(find.byType(RecipeCollectionScreen), findsOneWidget);
+  expect(find.text('Recipe Collection'), findsOneWidget);
+  expect(find.byType(TextField), findsOneWidget);
+  expect(find.byType(ChoiceChip), findsNWidgets(3));
+  expect(find.byType(RecipeCard), findsNWidgets(2));
+  expect(find.text('2 recipes found'), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
+
+  await tester.pumpAndSettle();
+
+  expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+
+  expect(find.byType(DropdownButtonFormField<int>), findsOneWidget);
+
+  expect(tester.takeException(), isNull);
+
+  await tester.ensureVisible(find.byType(RecipeCard).last);
+  await tester.pumpAndSettle();
+
+  final screenWidth = size.width;
+
+  for (final card in find.byType(RecipeCard).evaluate()) {
+    final renderBox = card.renderObject as RenderBox;
+    final position = renderBox.localToGlobal(Offset.zero);
+
+    expect(position.dx, greaterThanOrEqualTo(-0.1));
+
+    expect(
+      position.dx + renderBox.size.width,
+      lessThanOrEqualTo(screenWidth + 0.1),
+    );
+  }
+
   expect(tester.takeException(), isNull);
 }
 
@@ -138,6 +200,121 @@ void main() {
 
         expect(labelRect.right, lessThanOrEqualTo(barRect.right));
       }
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.10 - Recipe Collection small mobile', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(320, 568));
+    });
+
+    testWidgets('WT14.11 - Recipe Collection standard mobile', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(360, 800));
+    });
+
+    testWidgets('WT14.12 - Recipe Collection large mobile', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(430, 932));
+    });
+
+    testWidgets('WT14.13 - Recipe Collection tablet', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(800, 1024));
+    });
+
+    testWidgets('WT14.14 - Recipe Collection landscape', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(800, 360));
+    });
+
+    testWidgets('WT14.15 - Recipe Collection increased text size', (
+      tester,
+    ) async {
+      await verifyRecipeCollectionLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 1.3,
+      );
+    });
+
+    testWidgets('WT14.16 - Recipe Collection accessibility text size', (
+      tester,
+    ) async {
+      await verifyRecipeCollectionLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+      );
+    });
+
+    testWidgets('WT14.17 - Recipe Collection wide tablet', (tester) async {
+      await verifyRecipeCollectionLayout(tester, const Size(1200, 900));
+    });
+
+    testWidgets('WT14.18 - Recipe Collection responsive empty state', (
+      tester,
+    ) async {
+      await configureScreen(tester, const Size(320, 568));
+
+      await tester.pumpWidget(buildTestApp(includeNavigation: true));
+
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Recipes'),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Pizza');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EmptyState), findsOneWidget);
+      expect(find.text('No Recipes Found'), findsOneWidget);
+      expect(find.byType(RecipeCard), findsNothing);
+
+      await tester.ensureVisible(
+        find.descendant(
+          of: find.byType(EmptyState),
+          matching: find.text('Clear filters'),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.19 - Recipe Collection responsive filter layout', (
+      tester,
+    ) async {
+      await configureScreen(tester, const Size(320, 568));
+
+      await tester.pumpWidget(buildTestApp(includeNavigation: true));
+
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Recipes'),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      final difficultyFinder = find.byType(DropdownButtonFormField<String>);
+
+      final timeFinder = find.byType(DropdownButtonFormField<int>);
+
+      final difficultyRect = tester.getRect(difficultyFinder);
+      final timeRect = tester.getRect(timeFinder);
+
+      expect(timeRect.top, greaterThanOrEqualTo(difficultyRect.bottom));
+
+      expect(difficultyRect.left, greaterThanOrEqualTo(0));
+
+      expect(timeRect.right, lessThanOrEqualTo(320));
 
       expect(tester.takeException(), isNull);
     });

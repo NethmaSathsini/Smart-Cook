@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../controllers/recipe_collection_controller.dart';
+import '../../core/theme/app_typography.dart';
+import '../../models/recipe_model.dart';
+import '../../widgets/common/empty_state.dart';
+import '../../widgets/recipe/recipe_card.dart';
+import '../../widgets/recipe/recipe_filter_section.dart';
+import '../../widgets/recipe/recipe_search_bar.dart';
+
+class RecipeCollectionScreen extends StatefulWidget {
+  const RecipeCollectionScreen({super.key});
+
+  @override
+  State<RecipeCollectionScreen> createState() => _RecipeCollectionScreenState();
+}
+
+class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _clearSearch(RecipeCollectionController controller) {
+    _searchController.clear();
+    controller.updateSearchQuery('');
+  }
+
+  void _clearFilters(RecipeCollectionController controller) {
+    _searchController.clear();
+    controller.clearFilters();
+    controller.updateSearchQuery('');
+  }
+
+  Widget _buildRecipeCard(RecipeModel recipe) {
+    return RecipeCard(
+      name: recipe.name,
+      description: recipe.description,
+      totalTime: recipe.totalTime,
+      difficulty: recipe.difficulty,
+      servings: recipe.servings,
+      imagePath: recipe.imagePath,
+      onTap: () {
+        _showMessage('${recipe.name} details will be available soon.');
+      },
+      onFavouritePressed: () {
+        _showMessage('Favourite functionality will be available soon.');
+      },
+    );
+  }
+
+  Widget _buildRecipeList(List<RecipeModel> recipes) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
+        final columnCount = constraints.maxWidth >= 1000 && textScale <= 1.3
+            ? 3
+            : constraints.maxWidth >= 600 && textScale <= 1.3
+            ? 2
+            : 1;
+
+        const spacing = 16.0;
+
+        final cardWidth =
+            (constraints.maxWidth - (columnCount - 1) * spacing) / columnCount;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: recipes.map((recipe) {
+            return SizedBox(width: cardWidth, child: _buildRecipeCard(recipe));
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<RecipeCollectionController>();
+
+    final recipes = controller.filteredRecipes;
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Recipe Collection'),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Discover your next delicious meal.',
+                style: AppTypography.bodyText,
+              ),
+              const SizedBox(height: 20),
+              RecipeSearchBar(
+                controller: _searchController,
+                onChanged: controller.updateSearchQuery,
+                onClear: () => _clearSearch(controller),
+              ),
+              const SizedBox(height: 20),
+              RecipeFilterSection(
+                categories: controller.categories,
+                difficulties: controller.difficulties,
+                selectedCategory: controller.selectedCategory,
+                selectedDifficulty: controller.selectedDifficulty,
+                maximumTime: controller.maximumTime,
+                hasActiveFilters: controller.hasActiveFilters,
+                onCategoryChanged: controller.updateCategory,
+                onDifficultyChanged: controller.updateDifficulty,
+                onTimeChanged: controller.updateMaximumTime,
+                onClearFilters: () => _clearFilters(controller),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                '${recipes.length} '
+                '${recipes.length == 1 ? 'recipe' : 'recipes'} found',
+                style: AppTypography.cardTitle,
+              ),
+              const SizedBox(height: 16),
+              if (recipes.isEmpty)
+                EmptyState(
+                  icon: Icons.search_off,
+                  title: 'No Recipes Found',
+                  description: 'Try a different search or change your filters.',
+                  actionText: 'Clear filters',
+                  onAction: () => _clearFilters(controller),
+                )
+              else
+                _buildRecipeList(recipes),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:smart_cook/views/home/home_screen.dart';
 import 'package:smart_cook/views/navigation/main_navigation_screen.dart';
 import 'package:smart_cook/views/navigation/placeholder_screen.dart';
 import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
+import 'package:smart_cook/views/recipes/recipe_collection_screen.dart';
 
 Widget buildTestApp() {
   return MaterialApp(
@@ -44,14 +45,29 @@ Future<void> tapHomeAction(WidgetTester tester, String label) async {
 void expectSelectedScreen(WidgetTester tester, int index, String title) {
   expect(selectedIndex(tester), index);
 
-  final stack = tester.widget<IndexedStack>(find.byType(IndexedStack));
+  final navigationStack = find.byWidgetPredicate(
+    (widget) =>
+        widget is IndexedStack &&
+        widget.children.length == 5 &&
+        widget.children.first is HomeScreen,
+  );
+
+  expect(navigationStack, findsOneWidget);
+
+  final stack = tester.widget<IndexedStack>(navigationStack);
 
   expect(stack.index, index);
 
-  final screen = stack.children[index];
+  if (index == 1) {
+    expect(find.byType(RecipeCollectionScreen), findsOneWidget);
+    expect(find.text(title), findsOneWidget);
+  } else {
+    final screen = stack.children[index];
 
-  expect(screen, isA<PlaceholderScreen>());
-  expect((screen as PlaceholderScreen).title, title);
+    expect(screen, isA<PlaceholderScreen>());
+    expect((screen as PlaceholderScreen).title, title);
+  }
+
   expect(tester.takeException(), isNull);
 }
 
@@ -226,6 +242,74 @@ void main() {
       await selectTab(tester, 'Ingredients');
 
       expectSelectedScreen(tester, 2, 'My Ingredients');
+    });
+
+    testWidgets('WT13.16 - Recipe search state preservation', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+
+      await selectTab(tester, 'Recipes');
+
+      await tester.enterText(find.byType(TextField), 'Rice');
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 recipe found'), findsOneWidget);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'Recipes');
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+
+      expect(field.controller!.text, 'Rice');
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+      expect(find.text('Vegetable Pasta'), findsNothing);
+      expect(find.text('1 recipe found'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.17 - Recipe category state preservation', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+
+      await selectTab(tester, 'Recipes');
+
+      final lunchChip = find.widgetWithText(ChoiceChip, 'Lunch');
+
+      await tester.ensureVisible(lunchChip);
+      await tester.tap(lunchChip);
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Ingredients');
+      await selectTab(tester, 'Recipes');
+
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Lunch'),
+      );
+
+      expect(chip.selected, isTrue);
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+      expect(find.text('Vegetable Pasta'), findsNothing);
+      expect(find.text('1 recipe found'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.18 - Empty result state preservation', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+
+      await selectTab(tester, 'Recipes');
+
+      await tester.enterText(find.byType(TextField), 'Pizza');
+      await tester.pumpAndSettle();
+
+      expect(find.text('No Recipes Found'), findsOneWidget);
+
+      await selectTab(tester, 'Favourites');
+      await selectTab(tester, 'Recipes');
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+
+      expect(field.controller!.text, 'Pizza');
+      expect(find.text('No Recipes Found'), findsOneWidget);
+      expect(find.text('0 recipes found'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
