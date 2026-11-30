@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 
 /// Central typography styles for the Smart Cook application.

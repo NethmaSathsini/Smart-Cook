@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../core/constants/app_branding.dart';
 import '../core/theme/app_typography.dart';
 
@@ -9,9 +9,7 @@ class ThemePreviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Theme Preview'),
-      ),
+      appBar: AppBar(title: const Text('Theme Preview')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -44,15 +42,9 @@ class ThemePreviewScreen extends StatelessWidget {
                 style: AppTypography.sectionHeading,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Screen Heading',
-                style: AppTypography.screenHeading,
-              ),
+              const Text('Screen Heading', style: AppTypography.screenHeading),
               const SizedBox(height: 8),
-              const Text(
-                'Card Title',
-                style: AppTypography.cardTitle,
-              ),
+              const Text('Card Title', style: AppTypography.cardTitle),
               const SizedBox(height: 8),
               const Text(
                 'Discover delicious recipes using the ingredients you already have.',
@@ -64,10 +56,7 @@ class ThemePreviewScreen extends StatelessWidget {
                 style: AppTypography.supportingText,
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Input Fields',
-                style: AppTypography.sectionHeading,
-              ),
+              const Text('Input Fields', style: AppTypography.sectionHeading),
               const SizedBox(height: 12),
               const TextField(
                 decoration: InputDecoration(
@@ -86,17 +75,12 @@ class ThemePreviewScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Buttons',
-                style: AppTypography.sectionHeading,
-              ),
+              const Text('Buttons', style: AppTypography.sectionHeading),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Primary button works!'),
-                    ),
+                    const SnackBar(content: Text('Primary button works!')),
                   );
                 },
                 child: const Text('Primary Button'),
@@ -109,9 +93,7 @@ class ThemePreviewScreen extends StatelessWidget {
                     builder: (dialogContext) {
                       return AlertDialog(
                         title: const Text('Theme Preview'),
-                        content: const Text(
-                          'Dialog theme is working.',
-                        ),
+                        content: const Text('Dialog theme is working.'),
                         actions: [
                           TextButton(
                             onPressed: () {
@@ -132,10 +114,7 @@ class ThemePreviewScreen extends StatelessWidget {
                 child: Text('Disabled Button'),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Card Preview',
-                style: AppTypography.sectionHeading,
-              ),
+              const Text('Card Preview', style: AppTypography.sectionHeading),
               const SizedBox(height: 12),
               const Card(
                 child: Padding(
@@ -146,8 +125,7 @@ class ThemePreviewScreen extends StatelessWidget {
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Vegetable Fried Rice',

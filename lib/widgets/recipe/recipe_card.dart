@@ -60,7 +60,13 @@ class RecipeCard extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 5),
-        Text(text, style: AppTypography.supportingText.copyWith(color: color)),
+        Flexible(
+          child: Text(
+            text,
+            style: AppTypography.supportingText.copyWith(color: color),
+            softWrap: true,
+          ),
+        ),
       ],
     );
   }

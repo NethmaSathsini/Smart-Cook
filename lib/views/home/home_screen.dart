@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/app_branding.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../widgets/home/welcome_section.dart';
+import '../../widgets/home/recommendation_banner.dart';
+import '../../widgets/home/kitchen_summary_card.dart';
+import '../../core/data/sample_recipes.dart';
+import '../../widgets/home/featured_recipes_section.dart';
+import '../../widgets/home/account_menu.dart';
+
+class HomeScreen extends StatelessWidget {
+  final VoidCallback? onBrowseRecipes;
+  final VoidCallback? onIngredients;
+  final VoidCallback? onFavourites;
+  final VoidCallback? onMyRecipes;
+
+  const HomeScreen({
+    super.key,
+    this.onBrowseRecipes,
+    this.onIngredients,
+    this.onFavourites,
+    this.onMyRecipes,
+  });
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  double _measureTextHeight(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    double maxWidth,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+
+    painter.layout(maxWidth: maxWidth);
+
+    final height = painter.height;
+
+    painter.dispose();
+
+    return height;
+  }
+
+  Widget _buildKitchenSummary(BuildContext context) {
+    final cards = [
+      KitchenSummaryCard(
+        icon: Icons.kitchen_outlined,
+        title: 'Ingredients',
+        description: 'Available ingredients',
+        count: 0,
+        onTap:
+            onIngredients ??
+            () =>
+                _showMessage(context, 'My Ingredients will be available soon.'),
+      ),
+      KitchenSummaryCard(
+        icon: Icons.menu_book_outlined,
+        title: 'My Recipes',
+        description: 'Personal recipes',
+        count: 0,
+        onTap:
+            onMyRecipes ??
+            () => _showMessage(context, 'My Recipes will be available soon.'),
+      ),
+      KitchenSummaryCard(
+        icon: Icons.favorite_border,
+        title: 'Favourites',
+        description: 'Saved recipes',
+        count: 0,
+        onTap:
+            onFavourites ??
+            () => _showMessage(context, 'Favourites will be available soon.'),
+      ),
+      KitchenSummaryCard(
+        icon: Icons.restaurant_menu,
+        title: 'Browse Recipes',
+        description: 'Discover new dishes',
+        onTap:
+            onBrowseRecipes ??
+            () => _showMessage(
+              context,
+              'Recipe Collection will be available soon.',
+            ),
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+
+        final columnCount = constraints.maxWidth >= 760 && textScale <= 1.2
+            ? 4
+            : constraints.maxWidth >= 300 && textScale <= 1.3
+            ? 2
+            : 1;
+
+        if (columnCount == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                cards[i],
+              ],
+            ],
+          );
+        }
+
+        final cardWidth =
+            (constraints.maxWidth - (columnCount - 1) * 12) / columnCount;
+
+        final contentWidth = cardWidth - 32;
+
+        double cardHeight = 0;
+
+        for (final card in cards) {
+          final countHeight = _measureTextHeight(
+            context,
+            card.count?.toString() ?? ' ',
+            AppTypography.screenHeading,
+            contentWidth,
+          );
+
+          final titleHeight = _measureTextHeight(
+            context,
+            card.title,
+            AppTypography.cardTitle,
+            contentWidth,
+          );
+
+          final descriptionHeight = _measureTextHeight(
+            context,
+            card.description,
+            AppTypography.supportingText,
+            contentWidth,
+          );
+
+          final requiredHeight =
+              32 +
+              44 +
+              12 +
+              countHeight +
+              4 +
+              titleHeight +
+              4 +
+              descriptionHeight;
+
+          if (requiredHeight > cardHeight) {
+            cardHeight = requiredHeight;
+          }
+        }
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: cards.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columnCount,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            mainAxisExtent: cardHeight.ceilToDouble() + 8,
+          ),
+          itemBuilder: (context, index) => cards[index],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: [
+          AccountMenu(
+            onLogout: () => _showMessage(
+              context,
+              'Logout functionality will be available soon.',
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        title: Row(
+          children: [
+            Image.asset(
+              AppBranding.logoPath,
+              width: 40,
+              height: 40,
+              fit: BoxFit.contain,
+              semanticLabel: 'Smart Cook logo',
+            ),
+            const SizedBox(width: 12),
+            const Flexible(
+              child: Text(
+                AppBranding.appName,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const WelcomeSection(userName: 'Chef'),
+              const SizedBox(height: 24),
+              RecommendationBanner(
+                onPressed: () => _showMessage(
+                  context,
+                  'Recipe recommendations will be available soon.',
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text('Your Kitchen', style: AppTypography.sectionHeading),
+              const SizedBox(height: 16),
+              _buildKitchenSummary(context),
+              const SizedBox(height: 24),
+              FeaturedRecipesSection(
+                recipes: SampleRecipes.featuredRecipes,
+                onViewAll:
+                    onBrowseRecipes ??
+                    () => _showMessage(
+                      context,
+                      'Recipe Collection will be available soon.',
+                    ),
+                onRecipeTap: (recipe) => _showMessage(
+                  context,
+                  '${recipe.name} details will be available soon.',
+                ),
+                onFavouritePressed: (recipe) => _showMessage(
+                  context,
+                  'Favourite functionality will be available soon.',
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

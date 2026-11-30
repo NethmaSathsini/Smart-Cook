@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../home/home_screen.dart';
+import 'placeholder_screen.dart';
+
+class MainNavigationScreen extends StatefulWidget {
+  const MainNavigationScreen({super.key});
+
+  @override
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _selectedIndex = 0;
+
+  late final List<Widget> _screens;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _screens = [
+      HomeScreen(
+        onBrowseRecipes: () => _onTabSelected(1),
+        onIngredients: () => _onTabSelected(2),
+        onFavourites: () => _onTabSelected(3),
+        onMyRecipes: () => _onTabSelected(4),
+      ),
+      const PlaceholderScreen(
+        title: 'Recipe Collection',
+        icon: Icons.restaurant_menu,
+      ),
+      const PlaceholderScreen(
+        title: 'My Ingredients',
+        icon: Icons.kitchen_outlined,
+      ),
+      const PlaceholderScreen(title: 'Favourites', icon: Icons.favorite_border),
+      const PlaceholderScreen(
+        title: 'My Recipes',
+        icon: Icons.menu_book_outlined,
+      ),
+    ];
+  }
+
+  void _onTabSelected(int index) {
+    if (_selectedIndex == index) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(index: _selectedIndex, children: _screens),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onTabSelected,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant_menu_outlined),
+            selectedIcon: Icon(Icons.restaurant_menu),
+            label: 'Recipes',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.kitchen_outlined),
+            selectedIcon: Icon(Icons.kitchen),
+            label: 'Ingredients',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_border),
+            selectedIcon: Icon(Icons.favorite),
+            label: 'Favourites',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'My Recipes',
+          ),
+        ],
+      ),
+    );
+  }
+}
