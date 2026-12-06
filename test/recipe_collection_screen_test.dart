@@ -8,6 +8,7 @@ import 'package:smart_cook/widgets/recipe/recipe_card.dart';
 import 'package:smart_cook/widgets/recipe/recipe_search_bar.dart';
 import 'package:smart_cook/widgets/recipe/recipe_filter_section.dart';
 import 'package:smart_cook/widgets/common/empty_state.dart';
+import 'package:smart_cook/views/recipes/recipe_details_screen.dart';
 
 Widget buildTestApp() {
   return ChangeNotifierProvider(
@@ -364,15 +365,21 @@ void main() {
       expect(find.text('Vegetable Pasta'), findsNothing);
     });
 
-    testWidgets('WT15.29 - Recipe card interaction', (tester) async {
+    testWidgets('WT15.29 - Recipe card navigation', (tester) async {
       await tester.pumpWidget(buildTestApp());
 
       await tapVisible(tester, find.text('Vegetable Fried Rice'));
+      await tester.pumpAndSettle();
 
-      expect(
-        find.text('Vegetable Fried Rice details will be available soon.'),
-        findsOneWidget,
-      );
+      expect(find.byType(RecipeDetailsScreen), findsOneWidget);
+      expect(find.text('Recipe Details'), findsOneWidget);
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RecipeCollectionScreen), findsOneWidget);
+      expect(find.byType(RecipeDetailsScreen), findsNothing);
     });
 
     testWidgets('WT15.30 - Favourite button interaction', (tester) async {

@@ -8,6 +8,7 @@ import '../../widgets/common/empty_state.dart';
 import '../../widgets/recipe/recipe_card.dart';
 import '../../widgets/recipe/recipe_filter_section.dart';
 import '../../widgets/recipe/recipe_search_bar.dart';
+import 'recipe_details_screen.dart';
 
 class RecipeCollectionScreen extends StatefulWidget {
   const RecipeCollectionScreen({super.key});
@@ -51,7 +52,11 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
       servings: recipe.servings,
       imagePath: recipe.imagePath,
       onTap: () {
-        _showMessage('${recipe.name} details will be available soon.');
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+          ),
+        );
       },
       onFavouritePressed: () {
         _showMessage('Favourite functionality will be available soon.');

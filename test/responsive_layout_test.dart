@@ -7,6 +7,11 @@ import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
 import 'package:smart_cook/views/recipes/recipe_collection_screen.dart';
 import 'package:smart_cook/widgets/recipe/recipe_card.dart';
 import 'package:smart_cook/widgets/common/empty_state.dart';
+import 'package:smart_cook/core/data/sample_recipes.dart';
+import 'package:smart_cook/views/recipes/recipe_details_screen.dart';
+import 'package:smart_cook/widgets/recipe/serving_size_selector.dart';
+import 'package:smart_cook/widgets/recipe/recipe_ingredients_list.dart';
+import 'package:smart_cook/widgets/recipe/cooking_instructions_list.dart';
 
 Widget buildTestApp({double textScale = 1.0, bool includeNavigation = false}) {
   return MaterialApp(
@@ -110,6 +115,90 @@ Future<void> verifyRecipeCollectionLayout(
     );
   }
 
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> pumpRecipeDetailsLayout(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1.0,
+}) async {
+  await configureScreen(tester, size);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        );
+      },
+      home: RecipeDetailsScreen(recipe: SampleRecipes.featuredRecipes.first),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+void verifyHorizontalBounds(
+  WidgetTester tester,
+  Finder finder,
+  double screenWidth,
+) {
+  expect(finder, findsWidgets);
+
+  for (final element in finder.evaluate()) {
+    final renderBox = element.renderObject as RenderBox;
+    final position = renderBox.localToGlobal(Offset.zero);
+
+    expect(position.dx, greaterThanOrEqualTo(-0.1));
+
+    expect(
+      position.dx + renderBox.size.width,
+      lessThanOrEqualTo(screenWidth + 0.1),
+    );
+  }
+}
+
+Future<void> verifyRecipeDetailsLayout(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1.0,
+}) async {
+  await pumpRecipeDetailsLayout(tester, size, textScale: textScale);
+
+  expect(find.byType(RecipeDetailsScreen), findsOneWidget);
+  expect(find.text('Recipe Details'), findsOneWidget);
+  expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  final sections = [
+    find.byType(ServingSizeSelector),
+    find.byType(RecipeIngredientsList),
+    find.byType(CookingInstructionsList),
+  ];
+
+  for (final section in sections) {
+    expect(section, findsOneWidget);
+
+    await tester.ensureVisible(section);
+    await tester.pumpAndSettle();
+
+    verifyHorizontalBounds(tester, section, size.width);
+
+    expect(tester.takeException(), isNull);
+  }
+
+  final lastInstruction = find.text(
+    SampleRecipes.featuredRecipes.first.instructions.last,
+  );
+
+  await tester.ensureVisible(lastInstruction);
+  await tester.pumpAndSettle();
+
+  expect(lastInstruction.hitTestable(), findsOneWidget);
   expect(tester.takeException(), isNull);
 }
 
@@ -315,6 +404,168 @@ void main() {
       expect(difficultyRect.left, greaterThanOrEqualTo(0));
 
       expect(timeRect.right, lessThanOrEqualTo(320));
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.20 - Recipe Details small mobile', (tester) async {
+      await verifyRecipeDetailsLayout(tester, const Size(320, 568));
+    });
+
+    testWidgets('WT14.21 - Recipe Details standard mobile', (tester) async {
+      await verifyRecipeDetailsLayout(tester, const Size(360, 800));
+    });
+
+    testWidgets('WT14.22 - Recipe Details large mobile', (tester) async {
+      await verifyRecipeDetailsLayout(tester, const Size(430, 932));
+    });
+
+    testWidgets('WT14.23 - Recipe Details tablet', (tester) async {
+      await verifyRecipeDetailsLayout(tester, const Size(800, 1024));
+    });
+
+    testWidgets('WT14.24 - Recipe Details landscape', (tester) async {
+      await verifyRecipeDetailsLayout(tester, const Size(800, 360));
+    });
+
+    testWidgets('WT14.25 - Recipe Details increased text size', (tester) async {
+      await verifyRecipeDetailsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 1.3,
+      );
+    });
+
+    testWidgets('WT14.26 - Recipe Details accessibility text size', (
+      tester,
+    ) async {
+      await verifyRecipeDetailsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+      );
+    });
+
+    testWidgets('WT14.27 - Serving controls on small mobile', (tester) async {
+      await pumpRecipeDetailsLayout(tester, const Size(320, 568));
+
+      final increaseButton = find.byTooltip('Increase servings');
+      final decreaseButton = find.byTooltip('Decrease servings');
+
+      await tester.ensureVisible(increaseButton);
+      await tester.pumpAndSettle();
+
+      expect(increaseButton.hitTestable(), findsOneWidget);
+
+      verifyHorizontalBounds(tester, increaseButton, 320);
+
+      verifyHorizontalBounds(tester, decreaseButton, 320);
+
+      await tester.tap(increaseButton);
+      await tester.pumpAndSettle();
+
+      final increasedSelector = tester.widget<ServingSizeSelector>(
+        find.byType(ServingSizeSelector),
+      );
+
+      expect(increasedSelector.servings, 3);
+
+      await tester.ensureVisible(decreaseButton);
+      await tester.pumpAndSettle();
+
+      await tester.tap(decreaseButton);
+      await tester.pumpAndSettle();
+
+      final restoredSelector = tester.widget<ServingSizeSelector>(
+        find.byType(ServingSizeSelector),
+      );
+
+      expect(restoredSelector.servings, 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.28 - Ingredients layout with large text', (tester) async {
+      await pumpRecipeDetailsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+      );
+
+      final ingredientsSection = find.byType(RecipeIngredientsList);
+
+      expect(ingredientsSection, findsOneWidget);
+
+      final recipe = SampleRecipes.featuredRecipes.first;
+
+      for (final ingredient in recipe.ingredients) {
+        final ingredientFinder = find.descendant(
+          of: ingredientsSection,
+          matching: find.text(ingredient.name),
+        );
+
+        expect(ingredientFinder, findsOneWidget);
+
+        await tester.ensureVisible(ingredientFinder);
+        await tester.pumpAndSettle();
+
+        expect(ingredientFinder.hitTestable(), findsOneWidget);
+
+        verifyHorizontalBounds(tester, ingredientFinder, 360);
+
+        expect(tester.takeException(), isNull);
+      }
+
+      final ingredientTexts = find.descendant(
+        of: ingredientsSection,
+        matching: find.byType(Text),
+      );
+
+      verifyHorizontalBounds(tester, ingredientTexts, 360);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.29 - Cooking instructions with large text', (
+      tester,
+    ) async {
+      await pumpRecipeDetailsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+      );
+
+      final instructionsSection = find.byType(CookingInstructionsList);
+
+      expect(instructionsSection, findsOneWidget);
+
+      final recipe = SampleRecipes.featuredRecipes.first;
+
+      for (final instruction in recipe.instructions) {
+        final instructionFinder = find.descendant(
+          of: instructionsSection,
+          matching: find.text(instruction),
+        );
+
+        expect(instructionFinder, findsOneWidget);
+
+        await tester.ensureVisible(instructionFinder);
+        await tester.pumpAndSettle();
+
+        expect(instructionFinder.hitTestable(), findsOneWidget);
+
+        verifyHorizontalBounds(tester, instructionFinder, 360);
+
+        expect(tester.takeException(), isNull);
+      }
+
+      final instructionCards = find.descendant(
+        of: instructionsSection,
+        matching: find.byType(Card),
+      );
+
+      expect(instructionCards, findsNWidgets(recipe.instructions.length));
+
+      verifyHorizontalBounds(tester, instructionCards, 360);
 
       expect(tester.takeException(), isNull);
     });

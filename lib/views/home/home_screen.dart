@@ -9,6 +9,7 @@ import '../../widgets/home/kitchen_summary_card.dart';
 import '../../core/data/sample_recipes.dart';
 import '../../widgets/home/featured_recipes_section.dart';
 import '../../widgets/home/account_menu.dart';
+import '../recipes/recipe_details_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onBrowseRecipes;
@@ -246,10 +247,13 @@ class HomeScreen extends StatelessWidget {
                       context,
                       'Recipe Collection will be available soon.',
                     ),
-                onRecipeTap: (recipe) => _showMessage(
-                  context,
-                  '${recipe.name} details will be available soon.',
-                ),
+                onRecipeTap: (recipe) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                    ),
+                  );
+                },
                 onFavouritePressed: (recipe) => _showMessage(
                   context,
                   'Favourite functionality will be available soon.',

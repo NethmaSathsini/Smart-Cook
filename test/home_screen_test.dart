@@ -6,6 +6,7 @@ import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
 import 'package:smart_cook/widgets/home/recommendation_banner.dart';
 import 'package:smart_cook/widgets/home/featured_recipes_section.dart';
 import 'package:smart_cook/widgets/recipe/recipe_card.dart';
+import 'package:smart_cook/views/recipes/recipe_details_screen.dart';
 
 Widget buildTestApp({
   VoidCallback? onBrowseRecipes,
@@ -162,15 +163,21 @@ void main() {
       );
     });
 
-    testWidgets('WT12.11 - Featured Recipe feedback', (tester) async {
+    testWidgets('WT12.11 - Featured Recipe navigation', (tester) async {
       await tester.pumpWidget(buildTestApp());
 
       await tapVisible(tester, find.text('Vegetable Fried Rice'));
+      await tester.pumpAndSettle();
 
-      expect(
-        find.text('Vegetable Fried Rice details will be available soon.'),
-        findsOneWidget,
-      );
+      expect(find.byType(RecipeDetailsScreen), findsOneWidget);
+      expect(find.text('Recipe Details'), findsOneWidget);
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(RecipeDetailsScreen), findsNothing);
     });
 
     testWidgets('WT12.12 - Favourite button feedback', (tester) async {
