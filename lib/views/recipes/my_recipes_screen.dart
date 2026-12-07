@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../controllers/my_recipes_controller.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../models/recipe_model.dart';
+import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/primary_button.dart';
+import '../../widgets/recipe/personal_recipe_card.dart';
+import '../../widgets/recipe/recipe_search_bar.dart';
+import 'recipe_details_screen.dart';
+
+class MyRecipesScreen extends StatefulWidget {
+  const MyRecipesScreen({super.key});
+
+  @override
+  State<MyRecipesScreen> createState() => _MyRecipesScreenState();
+}
+
+class _MyRecipesScreenState extends State<MyRecipesScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _searchController = TextEditingController(
+      text: context.read<MyRecipesController>().searchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    context.read<MyRecipesController>().clearSearch();
+  }
+
+  void _handleAddRecipe() {
+    FocusScope.of(context).unfocus();
+
+    _showMessage('Add recipe functionality will be available soon.');
+  }
+
+  void _handleViewRecipe(RecipeModel recipe) {
+    FocusScope.of(context).unfocus();
+
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => RecipeDetailsScreen(recipe: recipe)),
+    );
+  }
+
+  void _handleEditRecipe(RecipeModel recipe) {
+    FocusScope.of(context).unfocus();
+
+    _showMessage(
+      'Edit functionality for ${recipe.name} will be available soon.',
+    );
+  }
+
+  Future<void> _handleDeleteRecipe(RecipeModel recipe) async {
+    FocusScope.of(context).unfocus();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Recipe'),
+          content: Text(
+            'Are you sure you want to delete "${recipe.name}"? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.onPrimary,
+              ),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(true);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) {
+      return;
+    }
+
+    final deleted = context.read<MyRecipesController>().deleteRecipe(recipe.id);
+
+    if (deleted) {
+      _showMessage('Recipe deleted successfully.');
+    } else {
+      _showMessage('Unable to delete the recipe.');
+    }
+  }
+
+  Widget _buildRecipeCard(RecipeModel recipe) {
+    return PersonalRecipeCard(
+      key: ValueKey(recipe.id),
+      recipe: recipe,
+      onView: () => _handleViewRecipe(recipe),
+      onEdit: () => _handleEditRecipe(recipe),
+      onDelete: () => _handleDeleteRecipe(recipe),
+    );
+  }
+
+  Widget _buildRecipeList(List<RecipeModel> recipes) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
+        final columnCount = constraints.maxWidth >= 760 && textScale <= 1.3
+            ? 2
+            : 1;
+
+        const spacing = 16.0;
+
+        final cardWidth =
+            (constraints.maxWidth - (columnCount - 1) * spacing) / columnCount;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: recipes.map((recipe) {
+            return SizedBox(width: cardWidth, child: _buildRecipeCard(recipe));
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyCollection() {
+    return EmptyState(
+      icon: Icons.menu_book_outlined,
+      title: 'No Recipes Yet',
+      description:
+          'Start adding your favourite homemade recipes '
+          'and build your personal recipe collection.',
+      actionText: 'Add Your First Recipe',
+      onAction: _handleAddRecipe,
+    );
+  }
+
+  Widget _buildEmptySearch() {
+    return EmptyState(
+      icon: Icons.search_off,
+      title: 'No Recipes Found',
+      description:
+          'No personal recipes match your search. '
+          'Try another recipe name.',
+      actionText: 'Clear search',
+      onAction: _clearSearch,
+    );
+  }
+
+  Widget _buildContent(MyRecipesController controller) {
+    if (!controller.hasRecipes) {
+      return _buildEmptyCollection();
+    }
+
+    final recipes = controller.filteredRecipes;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RecipeSearchBar(
+          controller: _searchController,
+          onChanged: controller.updateSearchQuery,
+          onClear: _clearSearch,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          '${controller.resultCount} '
+          '${controller.resultCount == 1 ? 'recipe' : 'recipes'} found',
+          style: AppTypography.supportingText,
+        ),
+        const SizedBox(height: 16),
+        if (recipes.isEmpty) _buildEmptySearch() else _buildRecipeList(recipes),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<MyRecipesController>();
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('My Recipes'),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Create and manage your own recipes.',
+                    style: AppTypography.bodyText,
+                  ),
+                  const SizedBox(height: 20),
+                  PrimaryButton(
+                    text: 'Add New Recipe',
+                    icon: Icons.add,
+                    onPressed: _handleAddRecipe,
+                  ),
+                  const SizedBox(height: 24),
+                  _buildContent(controller),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

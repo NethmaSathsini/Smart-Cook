@@ -6,6 +6,12 @@ import 'package:smart_cook/views/navigation/main_navigation_screen.dart';
 import 'package:smart_cook/views/navigation/placeholder_screen.dart';
 import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
 import 'package:smart_cook/views/recipes/recipe_collection_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_cook/controllers/my_recipes_controller.dart';
+import 'package:smart_cook/models/recipe_model.dart';
+import 'package:smart_cook/models/recipe_ingredient_model.dart';
+import 'package:smart_cook/views/recipes/my_recipes_screen.dart';
+import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
 
 Widget buildTestApp() {
   return MaterialApp(
@@ -58,9 +64,21 @@ void expectSelectedScreen(WidgetTester tester, int index, String title) {
 
   expect(stack.index, index);
 
-  if (index == 1) {
+  if (index == 0) {
+    expect(find.byType(HomeScreen), findsOneWidget);
+  } else if (index == 1) {
     expect(find.byType(RecipeCollectionScreen), findsOneWidget);
     expect(find.text(title), findsOneWidget);
+  } else if (index == 4) {
+    expect(find.byType(MyRecipesScreen), findsOneWidget);
+
+    expect(
+      find.descendant(
+        of: find.byType(MyRecipesScreen),
+        matching: find.text(title),
+      ),
+      findsOneWidget,
+    );
   } else {
     final screen = stack.children[index];
 
@@ -69,6 +87,42 @@ void expectSelectedScreen(WidgetTester tester, int index, String title) {
   }
 
   expect(tester.takeException(), isNull);
+}
+
+RecipeModel createPersonalRecipe({
+  String id = 'personal_001',
+  String name = 'Homemade Pancakes',
+}) {
+  return RecipeModel(
+    id: id,
+    name: name,
+    description: 'A simple homemade recipe.',
+    category: 'Breakfast',
+    difficulty: 'Easy',
+    prepTime: 10,
+    cookTime: 15,
+    servings: 2,
+    imagePath: '',
+    source: 'personal',
+    ownerId: 'test_user',
+    ingredients: const [
+      RecipeIngredientModel(
+        name: 'Flour',
+        normalizedName: 'flour',
+        quantity: 1,
+        unit: 'cup',
+      ),
+    ],
+    instructions: const ['Prepare the ingredients.', 'Cook and serve.'],
+  );
+}
+
+MyRecipesController getMyRecipesController(WidgetTester tester) {
+  final context = tester.element(
+    find.byType(MyRecipesScreen, skipOffstage: false),
+  );
+
+  return context.read<MyRecipesController>();
 }
 
 void main() {
@@ -309,6 +363,206 @@ void main() {
       expect(field.controller!.text, 'Pizza');
       expect(find.text('No Recipes Found'), findsOneWidget);
       expect(find.text('0 recipes found'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.19 - My Recipes initial empty state', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      expect(find.byType(MyRecipesScreen), findsOneWidget);
+      expect(find.text('No Recipes Yet'), findsOneWidget);
+      expect(find.text('Add New Recipe'), findsOneWidget);
+      expect(find.byType(PersonalRecipeCard), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.20 - Shared My Recipes Controller is available', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      final controller = getMyRecipesController(tester);
+
+      final homeContext = tester.element(
+        find.byType(HomeScreen, skipOffstage: false),
+      );
+
+      final homeController = homeContext.read<MyRecipesController>();
+
+      expect(controller, same(homeController));
+      expect(controller.recipeCount, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.21 - Personal recipe data survives tab switching', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      final controller = getMyRecipesController(tester);
+
+      controller.addRecipe(createPersonalRecipe());
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Homemade Pancakes'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'Recipes');
+      await selectTab(tester, 'My Recipes');
+
+      expect(getMyRecipesController(tester), same(controller));
+
+      expect(controller.recipeCount, 1);
+      expect(find.text('Homemade Pancakes'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.22 - Personal recipe search state is preserved', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      final controller = getMyRecipesController(tester);
+
+      controller.addRecipe(createPersonalRecipe());
+
+      controller.addRecipe(
+        createPersonalRecipe(id: 'personal_002', name: 'Chicken Fried Rice'),
+      );
+
+      await tester.pumpAndSettle();
+
+      final searchField = find.descendant(
+        of: find.byType(MyRecipesScreen),
+        matching: find.byType(TextField),
+      );
+
+      await tester.enterText(searchField, 'Rice');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chicken Fried Rice'), findsOneWidget);
+      expect(find.text('Homemade Pancakes'), findsNothing);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'My Recipes');
+
+      final field = tester.widget<TextField>(searchField);
+
+      expect(field.controller?.text, 'Rice');
+      expect(controller.searchQuery, 'Rice');
+      expect(controller.recipeCount, 2);
+      expect(controller.resultCount, 1);
+      expect(find.text('Chicken Fried Rice'), findsOneWidget);
+      expect(find.text('Homemade Pancakes'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.23 - Deleted recipe remains removed after navigation', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      final controller = getMyRecipesController(tester);
+
+      controller.addRecipe(createPersonalRecipe());
+
+      await tester.pumpAndSettle();
+
+      final deleteAction = find.descendant(
+        of: find.byType(PersonalRecipeCard),
+        matching: find.text('Delete'),
+      );
+
+      await tester.ensureVisible(deleteAction);
+      await tester.pumpAndSettle();
+      await tester.tap(deleteAction);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+
+      final confirmButton = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete'),
+      );
+
+      await tester.tap(confirmButton);
+      await tester.pumpAndSettle();
+
+      expect(controller.recipeCount, 0);
+      expect(find.text('No Recipes Yet'), findsOneWidget);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'My Recipes');
+
+      expect(controller.recipeCount, 0);
+      expect(find.byType(PersonalRecipeCard), findsNothing);
+      expect(find.text('No Recipes Yet'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.24 - Recipe search states remain independent', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'My Recipes');
+
+      final controller = getMyRecipesController(tester);
+
+      controller.addRecipe(createPersonalRecipe());
+
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Pancakes');
+
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Recipes');
+
+      await tester.enterText(find.byType(TextField), 'Rice');
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+
+      await selectTab(tester, 'My Recipes');
+
+      final personalSearchField = tester.widget<TextField>(
+        find.byType(TextField),
+      );
+
+      expect(personalSearchField.controller?.text, 'Pancakes');
+
+      expect(controller.searchQuery, 'Pancakes');
+      expect(find.text('Homemade Pancakes'), findsOneWidget);
+
+      await selectTab(tester, 'Recipes');
+
+      final collectionSearchField = tester.widget<TextField>(
+        find.byType(TextField),
+      );
+
+      expect(collectionSearchField.controller?.text, 'Rice');
+      expect(find.text('Vegetable Fried Rice'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

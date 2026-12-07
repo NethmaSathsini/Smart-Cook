@@ -12,6 +12,12 @@ import 'package:smart_cook/views/recipes/recipe_details_screen.dart';
 import 'package:smart_cook/widgets/recipe/serving_size_selector.dart';
 import 'package:smart_cook/widgets/recipe/recipe_ingredients_list.dart';
 import 'package:smart_cook/widgets/recipe/cooking_instructions_list.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_cook/controllers/my_recipes_controller.dart';
+import 'package:smart_cook/models/recipe_model.dart';
+import 'package:smart_cook/models/recipe_ingredient_model.dart';
+import 'package:smart_cook/views/recipes/my_recipes_screen.dart';
+import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
 
 Widget buildTestApp({double textScale = 1.0, bool includeNavigation = false}) {
   return MaterialApp(
@@ -199,6 +205,135 @@ Future<void> verifyRecipeDetailsLayout(
   await tester.pumpAndSettle();
 
   expect(lastInstruction.hitTestable(), findsOneWidget);
+  expect(tester.takeException(), isNull);
+}
+
+RecipeModel createResponsivePersonalRecipe({
+  required String id,
+  required String name,
+}) {
+  return RecipeModel(
+    id: id,
+    name: name,
+    description: 'A simple homemade recipe.',
+    category: 'Breakfast',
+    difficulty: 'Easy',
+    prepTime: 10,
+    cookTime: 15,
+    servings: 2,
+    imagePath: '',
+    source: 'personal',
+    ownerId: 'test_user',
+    ingredients: const [
+      RecipeIngredientModel(
+        name: 'Flour',
+        normalizedName: 'flour',
+        quantity: 1,
+        unit: 'cup',
+      ),
+    ],
+    instructions: const ['Prepare the ingredients.', 'Cook and serve.'],
+  );
+}
+
+Future<void> verifyMyRecipesLayout(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1.0,
+  bool emptyCollection = false,
+}) async {
+  await configureScreen(tester, size);
+
+  await tester.pumpWidget(
+    buildTestApp(textScale: textScale, includeNavigation: true),
+  );
+
+  await tester.pumpAndSettle();
+
+  final myRecipesTab = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text('My Recipes'),
+  );
+
+  await tester.tap(myRecipesTab);
+  await tester.pumpAndSettle();
+
+  final screen = find.byType(MyRecipesScreen);
+
+  expect(screen, findsOneWidget);
+
+  final controller = tester.element(screen).read<MyRecipesController>();
+
+  if (!emptyCollection) {
+    controller.addRecipe(
+      createResponsivePersonalRecipe(
+        id: 'personal_001',
+        name: 'Homemade Pancakes',
+      ),
+    );
+
+    controller.addRecipe(
+      createResponsivePersonalRecipe(
+        id: 'personal_002',
+        name: 'Chicken Fried Rice',
+      ),
+    );
+
+    await tester.pumpAndSettle();
+  }
+
+  expect(find.byType(NavigationBar), findsOneWidget);
+
+  expect(
+    find.descendant(of: screen, matching: find.text('My Recipes')),
+    findsOneWidget,
+  );
+
+  expect(find.text('Add New Recipe'), findsOneWidget);
+
+  expect(tester.takeException(), isNull);
+
+  if (emptyCollection) {
+    expect(find.text('No Recipes Yet'), findsOneWidget);
+    expect(find.byType(PersonalRecipeCard), findsNothing);
+
+    final emptyAction = find.text('Add Your First Recipe');
+
+    await tester.ensureVisible(emptyAction);
+    await tester.pumpAndSettle();
+
+    expect(emptyAction.hitTestable(), findsOneWidget);
+
+    verifyHorizontalBounds(tester, emptyAction, size.width);
+  } else {
+    final cards = find.byType(PersonalRecipeCard);
+
+    expect(cards, findsNWidgets(2));
+    expect(find.text('2 recipes found'), findsOneWidget);
+
+    verifyHorizontalBounds(tester, cards, size.width);
+
+    for (var i = 0; i < 2; i++) {
+      final card = cards.at(i);
+
+      for (final action in ['View', 'Edit', 'Delete']) {
+        final actionFinder = find.descendant(
+          of: card,
+          matching: find.text(action),
+        );
+
+        await tester.ensureVisible(actionFinder);
+        await tester.pumpAndSettle();
+
+        expect(actionFinder.hitTestable(), findsOneWidget);
+
+        verifyHorizontalBounds(tester, actionFinder, size.width);
+
+        expect(tester.takeException(), isNull);
+      }
+    }
+  }
+
   expect(tester.takeException(), isNull);
 }
 
@@ -568,6 +703,57 @@ void main() {
       verifyHorizontalBounds(tester, instructionCards, 360);
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT14.30 - My Recipes small mobile', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(320, 568));
+    });
+
+    testWidgets('WT14.31 - My Recipes standard mobile', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(360, 800));
+    });
+
+    testWidgets('WT14.32 - My Recipes large mobile', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(430, 932));
+    });
+
+    testWidgets('WT14.33 - My Recipes tablet', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(800, 1024));
+    });
+
+    testWidgets('WT14.34 - My Recipes landscape', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(800, 360));
+    });
+
+    testWidgets('WT14.35 - My Recipes increased text size', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(360, 800), textScale: 1.3);
+    });
+
+    testWidgets('WT14.36 - My Recipes accessibility text size', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(360, 800), textScale: 2.0);
+    });
+
+    testWidgets('WT14.37 - My Recipes wide tablet', (tester) async {
+      await verifyMyRecipesLayout(tester, const Size(1200, 900));
+    });
+
+    testWidgets('WT14.38 - My Recipes responsive empty state', (tester) async {
+      await verifyMyRecipesLayout(
+        tester,
+        const Size(320, 568),
+        emptyCollection: true,
+      );
+    });
+
+    testWidgets('WT14.39 - My Recipes empty state with large text', (
+      tester,
+    ) async {
+      await verifyMyRecipesLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+        emptyCollection: true,
+      );
     });
   });
 }
