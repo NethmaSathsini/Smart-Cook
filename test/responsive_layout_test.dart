@@ -18,6 +18,9 @@ import 'package:smart_cook/models/recipe_model.dart';
 import 'package:smart_cook/models/recipe_ingredient_model.dart';
 import 'package:smart_cook/views/recipes/my_recipes_screen.dart';
 import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
+import 'package:smart_cook/controllers/ingredients_controller.dart';
+import 'package:smart_cook/views/ingredients/my_ingredients_screen.dart';
+import 'package:smart_cook/widgets/ingredient/ingredient_card.dart';
 
 Widget buildTestApp({double textScale = 1.0, bool includeNavigation = false}) {
   return MaterialApp(
@@ -332,6 +335,144 @@ Future<void> verifyMyRecipesLayout(
         expect(tester.takeException(), isNull);
       }
     }
+  }
+
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> verifyMyIngredientsLayout(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1.0,
+  bool emptyCollection = false,
+}) async {
+  await configureScreen(tester, size);
+
+  await tester.pumpWidget(
+    buildTestApp(textScale: textScale, includeNavigation: true),
+  );
+
+  await tester.pumpAndSettle();
+
+  final ingredientsTab = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text('Ingredients'),
+  );
+
+  await tester.tap(ingredientsTab);
+  await tester.pumpAndSettle();
+
+  final screen = find.byType(MyIngredientsScreen);
+
+  expect(screen, findsOneWidget);
+  expect(find.text('My Ingredients'), findsOneWidget);
+
+  final context = tester.element(screen);
+  final controller = context.read<IngredientsController>();
+
+  if (!emptyCollection) {
+    controller.addIngredient(
+      id: 'ingredient_001',
+      name: 'Carrot',
+      quantity: 200,
+      unit: 'g',
+    );
+
+    controller.addIngredient(
+      id: 'ingredient_002',
+      name: 'Milk',
+      quantity: 500,
+      unit: 'ml',
+    );
+
+    controller.addIngredient(
+      id: 'ingredient_003',
+      name: 'Fresh Organic Green Vegetables',
+      quantity: 1.5,
+      unit: 'kg',
+    );
+  }
+
+  await tester.pumpAndSettle();
+
+  expect(tester.takeException(), isNull);
+
+  final addButton = find.widgetWithText(ElevatedButton, 'Add Ingredient');
+
+  expect(addButton, findsOneWidget);
+
+  await tester.ensureVisible(addButton);
+  await tester.pumpAndSettle();
+
+  verifyHorizontalBounds(tester, addButton, size.width);
+
+  if (emptyCollection) {
+    expect(find.text('No Ingredients Yet'), findsOneWidget);
+
+    expect(find.byType(IngredientCard), findsNothing);
+
+    final emptyAction = find.text('Add Your First Ingredient');
+
+    await tester.ensureVisible(emptyAction);
+    await tester.pumpAndSettle();
+
+    expect(emptyAction.hitTestable(), findsOneWidget);
+
+    verifyHorizontalBounds(tester, emptyAction, size.width);
+  } else {
+    final cards = find.byType(IngredientCard);
+
+    expect(cards, findsNWidgets(3));
+
+    expect(find.text('3 ingredients available'), findsOneWidget);
+
+    verifyHorizontalBounds(tester, cards, size.width);
+
+    for (var index = 0; index < 3; index++) {
+      final card = cards.at(index);
+
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+
+      for (final tooltip in ['Edit ingredient', 'Delete ingredient']) {
+        final action = find.descendant(
+          of: card,
+          matching: find.byTooltip(tooltip),
+        );
+
+        expect(action, findsOneWidget);
+
+        await tester.ensureVisible(action);
+        await tester.pumpAndSettle();
+
+        expect(action.hitTestable(), findsOneWidget);
+
+        verifyHorizontalBounds(tester, action, size.width);
+
+        expect(tester.takeException(), isNull);
+      }
+    }
+  }
+
+  final recommendationButton = find.widgetWithText(
+    ElevatedButton,
+    'Find Matching Recipes',
+  );
+
+  expect(recommendationButton, findsOneWidget);
+
+  await tester.ensureVisible(recommendationButton);
+  await tester.pumpAndSettle();
+
+  verifyHorizontalBounds(tester, recommendationButton, size.width);
+
+  final button = tester.widget<ElevatedButton>(recommendationButton);
+
+  if (emptyCollection) {
+    expect(button.onPressed, isNull);
+  } else {
+    expect(button.onPressed, isNotNull);
+    expect(recommendationButton.hitTestable(), findsOneWidget);
   }
 
   expect(tester.takeException(), isNull);
@@ -749,6 +890,69 @@ void main() {
       tester,
     ) async {
       await verifyMyRecipesLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+        emptyCollection: true,
+      );
+    });
+
+    testWidgets('WT14.40 - My Ingredients small mobile', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(320, 568));
+    });
+
+    testWidgets('WT14.41 - My Ingredients standard mobile', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(360, 800));
+    });
+
+    testWidgets('WT14.42 - My Ingredients large mobile', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(430, 932));
+    });
+
+    testWidgets('WT14.43 - My Ingredients tablet', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(800, 1024));
+    });
+
+    testWidgets('WT14.44 - My Ingredients landscape', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(800, 360));
+    });
+
+    testWidgets('WT14.45 - My Ingredients increased text size', (tester) async {
+      await verifyMyIngredientsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 1.3,
+      );
+    });
+
+    testWidgets('WT14.46 - My Ingredients accessibility text size', (
+      tester,
+    ) async {
+      await verifyMyIngredientsLayout(
+        tester,
+        const Size(360, 800),
+        textScale: 2.0,
+      );
+    });
+
+    testWidgets('WT14.47 - My Ingredients wide tablet', (tester) async {
+      await verifyMyIngredientsLayout(tester, const Size(1200, 900));
+    });
+
+    testWidgets('WT14.48 - My Ingredients responsive empty state', (
+      tester,
+    ) async {
+      await verifyMyIngredientsLayout(
+        tester,
+        const Size(320, 568),
+        emptyCollection: true,
+      );
+    });
+
+    testWidgets('WT14.49 - My Ingredients empty state with large text', (
+      tester,
+    ) async {
+      await verifyMyIngredientsLayout(
         tester,
         const Size(360, 800),
         textScale: 2.0,

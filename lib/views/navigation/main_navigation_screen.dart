@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/recipe_collection_controller.dart';
 import '../home/home_screen.dart';
+import '../ingredients/my_ingredients_screen.dart';
 import '../recipes/my_recipes_screen.dart';
 import '../recipes/recipe_collection_screen.dart';
 import 'placeholder_screen.dart';
@@ -35,10 +37,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         create: (_) => RecipeCollectionController(),
         child: const RecipeCollectionScreen(),
       ),
-      const PlaceholderScreen(
-        title: 'My Ingredients',
-        icon: Icons.kitchen_outlined,
-      ),
+      const MyIngredientsScreen(),
       const PlaceholderScreen(title: 'Favourites', icon: Icons.favorite_border),
       const MyRecipesScreen(),
     ];
@@ -58,8 +57,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => MyRecipesController(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => MyRecipesController()),
+        ChangeNotifierProvider(create: (_) => IngredientsController()),
+      ],
       child: Scaffold(
         body: IndexedStack(index: _selectedIndex, children: _screens),
         bottomNavigationBar: NavigationBar(

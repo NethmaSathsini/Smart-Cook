@@ -12,6 +12,9 @@ import 'package:smart_cook/models/recipe_model.dart';
 import 'package:smart_cook/models/recipe_ingredient_model.dart';
 import 'package:smart_cook/views/recipes/my_recipes_screen.dart';
 import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
+import 'package:smart_cook/controllers/ingredients_controller.dart';
+import 'package:smart_cook/views/ingredients/my_ingredients_screen.dart';
+import 'package:smart_cook/widgets/ingredient/ingredient_card.dart';
 
 Widget buildTestApp() {
   return MaterialApp(
@@ -69,6 +72,16 @@ void expectSelectedScreen(WidgetTester tester, int index, String title) {
   } else if (index == 1) {
     expect(find.byType(RecipeCollectionScreen), findsOneWidget);
     expect(find.text(title), findsOneWidget);
+  } else if (index == 2) {
+    expect(find.byType(MyIngredientsScreen), findsOneWidget);
+
+    expect(
+      find.descendant(
+        of: find.byType(MyIngredientsScreen),
+        matching: find.text(title),
+      ),
+      findsOneWidget,
+    );
   } else if (index == 4) {
     expect(find.byType(MyRecipesScreen), findsOneWidget);
 
@@ -123,6 +136,30 @@ MyRecipesController getMyRecipesController(WidgetTester tester) {
   );
 
   return context.read<MyRecipesController>();
+}
+
+IngredientsController getIngredientsController(WidgetTester tester) {
+  final context = tester.element(
+    find.byType(MyIngredientsScreen, skipOffstage: false),
+  );
+
+  return context.read<IngredientsController>();
+}
+
+void addNavigationTestIngredients(IngredientsController controller) {
+  controller.addIngredient(
+    id: 'ingredient_001',
+    name: 'Carrot',
+    quantity: 200,
+    unit: 'g',
+  );
+
+  controller.addIngredient(
+    id: 'ingredient_002',
+    name: 'Milk',
+    quantity: 500,
+    unit: 'ml',
+  );
 }
 
 void main() {
@@ -565,5 +602,230 @@ void main() {
       expect(find.text('Vegetable Fried Rice'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('WT13.25 - My Ingredients initial empty state', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Ingredients');
+
+      expect(find.byType(MyIngredientsScreen), findsOneWidget);
+      expect(find.text('No Ingredients Yet'), findsOneWidget);
+      expect(find.text('Add Ingredient'), findsOneWidget);
+      expect(find.byType(IngredientCard), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.26 - Shared Ingredients Controller is available', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Ingredients');
+
+      final controller = getIngredientsController(tester);
+
+      final homeContext = tester.element(
+        find.byType(HomeScreen, skipOffstage: false),
+      );
+
+      final homeController = homeContext.read<IngredientsController>();
+
+      expect(controller, same(homeController));
+      expect(controller.ingredientCount, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.27 - Ingredient data survives tab switching', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Ingredients');
+
+      final controller = getIngredientsController(tester);
+
+      addNavigationTestIngredients(controller);
+
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IngredientCard), findsNWidgets(2));
+      expect(find.text('2 ingredients available'), findsOneWidget);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'Recipes');
+      await selectTab(tester, 'My Recipes');
+      await selectTab(tester, 'Ingredients');
+
+      expect(getIngredientsController(tester), same(controller));
+      expect(controller.ingredientCount, 2);
+      expect(find.text('Carrot'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(IngredientCard),
+          matching: find.text('Milk'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('WT13.28 - Ingredient search state is preserved', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Ingredients');
+
+      final controller = getIngredientsController(tester);
+
+      addNavigationTestIngredients(controller);
+
+      await tester.pumpAndSettle();
+
+      final searchField = find.descendant(
+        of: find.byType(MyIngredientsScreen),
+        matching: find.byType(TextField),
+      );
+
+      await tester.enterText(searchField, 'Milk');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is IngredientCard && widget.ingredient.name == 'Milk',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Carrot'), findsNothing);
+
+      await selectTab(tester, 'Home');
+      await selectTab(tester, 'Ingredients');
+
+      final field = tester.widget<TextField>(searchField);
+
+      expect(field.controller!.text, 'Milk');
+      expect(controller.searchQuery, 'Milk');
+      expect(controller.ingredientCount, 2);
+      expect(controller.resultCount, 1);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is IngredientCard && widget.ingredient.name == 'Milk',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Carrot'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'WT13.29 - Deleted ingredient remains removed after navigation',
+      (tester) async {
+        await tester.pumpWidget(buildTestApp());
+        await tester.pumpAndSettle();
+
+        await selectTab(tester, 'Ingredients');
+
+        final controller = getIngredientsController(tester);
+
+        controller.addIngredient(
+          id: 'ingredient_001',
+          name: 'Carrot',
+          quantity: 200,
+          unit: 'g',
+        );
+
+        await tester.pumpAndSettle();
+
+        final deleteAction = find.descendant(
+          of: find.byType(IngredientCard),
+          matching: find.byTooltip('Delete ingredient'),
+        );
+
+        await tester.ensureVisible(deleteAction);
+        await tester.pumpAndSettle();
+        await tester.tap(deleteAction);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Delete Ingredient'), findsOneWidget);
+
+        final confirmButton = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete'),
+        );
+
+        await tester.tap(confirmButton);
+        await tester.pumpAndSettle();
+
+        expect(controller.ingredientCount, 0);
+        expect(find.text('No Ingredients Yet'), findsOneWidget);
+
+        await selectTab(tester, 'Home');
+        await selectTab(tester, 'Ingredients');
+
+        expect(controller.ingredientCount, 0);
+        expect(find.byType(IngredientCard), findsNothing);
+        expect(find.text('No Ingredients Yet'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'WT13.30 - Ingredient and recipe search states remain independent',
+      (tester) async {
+        await tester.pumpWidget(buildTestApp());
+        await tester.pumpAndSettle();
+
+        await selectTab(tester, 'Ingredients');
+
+        final controller = getIngredientsController(tester);
+
+        addNavigationTestIngredients(controller);
+
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'Milk');
+        await tester.pumpAndSettle();
+
+        await selectTab(tester, 'Recipes');
+
+        await tester.enterText(find.byType(TextField), 'Rice');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+
+        await selectTab(tester, 'Ingredients');
+
+        final ingredientSearchField = tester.widget<TextField>(
+          find.byType(TextField),
+        );
+
+        expect(ingredientSearchField.controller!.text, 'Milk');
+        expect(controller.searchQuery, 'Milk');
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is IngredientCard && widget.ingredient.name == 'Milk',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Carrot'), findsNothing);
+
+        await selectTab(tester, 'Recipes');
+
+        final recipeSearchField = tester.widget<TextField>(
+          find.byType(TextField),
+        );
+
+        expect(recipeSearchField.controller!.text, 'Rice');
+        expect(find.text('Vegetable Fried Rice'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
