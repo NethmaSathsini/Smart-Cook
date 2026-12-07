@@ -10,6 +10,7 @@ import '../../widgets/common/primary_button.dart';
 import '../../widgets/recipe/personal_recipe_card.dart';
 import '../../widgets/recipe/recipe_search_bar.dart';
 import 'recipe_details_screen.dart';
+import 'add_edit_recipe_screen.dart';
 
 class MyRecipesScreen extends StatefulWidget {
   const MyRecipesScreen({super.key});
@@ -47,10 +48,32 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     context.read<MyRecipesController>().clearSearch();
   }
 
-  void _handleAddRecipe() {
+  Future<void> _handleAddRecipe() async {
     FocusScope.of(context).unfocus();
 
-    _showMessage('Add recipe functionality will be available soon.');
+    final controller = context.read<MyRecipesController>();
+
+    final recipeId = 'personal_${DateTime.now().microsecondsSinceEpoch}';
+
+    final recipe = await Navigator.of(context).push<RecipeModel>(
+      MaterialPageRoute<RecipeModel>(
+        builder: (_) =>
+            AddEditRecipeScreen(recipeId: recipeId, ownerId: 'test_user'),
+      ),
+    );
+
+    if (!mounted || recipe == null) {
+      return;
+    }
+
+    final added = controller.addRecipe(recipe);
+
+    if (added) {
+      _clearSearch();
+      _showMessage('Recipe added successfully.');
+    } else {
+      _showMessage('Unable to add the recipe.');
+    }
   }
 
   void _handleViewRecipe(RecipeModel recipe) {
@@ -61,12 +84,39 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     );
   }
 
-  void _handleEditRecipe(RecipeModel recipe) {
+  Future<void> _handleEditRecipe(RecipeModel recipe) async {
     FocusScope.of(context).unfocus();
 
-    _showMessage(
-      'Edit functionality for ${recipe.name} will be available soon.',
+    final controller = context.read<MyRecipesController>();
+    final ownerId = recipe.ownerId;
+
+    if (ownerId == null || ownerId.trim().isEmpty) {
+      _showMessage('Unable to identify the recipe owner.');
+      return;
+    }
+
+    final updatedRecipe = await Navigator.of(context).push<RecipeModel>(
+      MaterialPageRoute<RecipeModel>(
+        builder: (_) => AddEditRecipeScreen(
+          recipe: recipe,
+          recipeId: recipe.id,
+          ownerId: ownerId,
+        ),
+      ),
     );
+
+    if (!mounted || updatedRecipe == null) {
+      return;
+    }
+
+    final updated = controller.updateRecipe(updatedRecipe);
+
+    if (updated) {
+      _clearSearch();
+      _showMessage('Recipe updated successfully.');
+    } else {
+      _showMessage('Unable to update the recipe.');
+    }
   }
 
   Future<void> _handleDeleteRecipe(RecipeModel recipe) async {
@@ -108,7 +158,12 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
       return;
     }
 
-    final deleted = context.read<MyRecipesController>().deleteRecipe(recipe.id);
+    final controller = context.read<MyRecipesController>();
+    final deleted = controller.deleteRecipe(recipe.id);
+
+    if (deleted && !controller.hasRecipes) {
+      _clearSearch();
+    }
 
     if (deleted) {
       _showMessage('Recipe deleted successfully.');

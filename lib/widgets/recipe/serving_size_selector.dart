@@ -6,6 +6,7 @@ import '../../core/theme/app_typography.dart';
 class ServingSizeSelector extends StatelessWidget {
   final int servings;
   final ValueChanged<int> onChanged;
+  final String description;
 
   static const int minServings = 1;
   static const int maxServings = 12;
@@ -14,6 +15,8 @@ class ServingSizeSelector extends StatelessWidget {
     super.key,
     required this.servings,
     required this.onChanged,
+    this.description =
+        'Adjust the serving size to update ingredient quantities.',
   }) : assert(servings >= minServings && servings <= maxServings);
 
   Widget _buildButton({
@@ -92,10 +95,7 @@ class ServingSizeSelector extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Adjust the serving size to update ingredient quantities.',
-              style: AppTypography.supportingText,
-            ),
+            Text(description, style: AppTypography.supportingText),
           ],
         ),
       ),

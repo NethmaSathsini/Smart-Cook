@@ -10,6 +10,7 @@ import 'package:smart_cook/views/recipes/recipe_details_screen.dart';
 import 'package:smart_cook/widgets/common/empty_state.dart';
 import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
 import 'package:smart_cook/widgets/recipe/recipe_search_bar.dart';
+import 'package:smart_cook/views/recipes/add_edit_recipe_screen.dart';
 
 RecipeModel createRecipe({
   String id = 'personal_001',
@@ -136,6 +137,41 @@ Future<void> confirmDeletion(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> enterRecipeField(
+  WidgetTester tester,
+  String label,
+  String value,
+) async {
+  final field = find.byWidgetPredicate(
+    (widget) => widget is TextField && widget.decoration?.labelText == label,
+  );
+
+  await tester.ensureVisible(field);
+  await tester.enterText(field, value);
+  await tester.pumpAndSettle();
+}
+
+Future<void> fillNewRecipeForm(
+  WidgetTester tester, {
+  String name = 'Vegetable Soup',
+}) async {
+  await enterRecipeField(tester, 'Recipe Name', name);
+  await enterRecipeField(
+    tester,
+    'Description',
+    'A simple homemade vegetable soup.',
+  );
+  await enterRecipeField(tester, 'Prep Time (min)', '10');
+  await enterRecipeField(tester, 'Cook Time (min)', '20');
+  await enterRecipeField(tester, 'Ingredient Name', 'Carrot');
+  await enterRecipeField(tester, 'Quantity', '200');
+  await enterRecipeField(
+    tester,
+    'Cooking Instruction',
+    'Cook the vegetables until soft.',
+  );
+}
+
 void main() {
   group('My Recipes Screen - Initial Display', () {
     testWidgets('WT20.1 - Screen title is displayed', (tester) async {
@@ -215,15 +251,16 @@ void main() {
       expect(find.text('Add Your First Recipe'), findsOneWidget);
     });
 
-    testWidgets('WT20.12 - Empty collection action works', (tester) async {
+    testWidgets('WT20.12 - Empty collection action opens Add Recipe', (
+      tester,
+    ) async {
       await pumpMyRecipesScreen(tester, recipes: []);
 
       await tapVisible(tester, find.text('Add Your First Recipe'));
 
-      expect(
-        find.text('Add recipe functionality will be available soon.'),
-        findsOneWidget,
-      );
+      expect(find.byType(AddEditRecipeScreen), findsOneWidget);
+      expect(find.text('Add Recipe'), findsOneWidget);
+      expect(find.text('Save Recipe'), findsOneWidget);
     });
   });
 
@@ -332,17 +369,14 @@ void main() {
   });
 
   group('My Recipes Screen - Recipe Actions', () {
-    testWidgets('WT20.23 - Add button displays temporary message', (
-      tester,
-    ) async {
+    testWidgets('WT20.23 - Add button opens Add Recipe screen', (tester) async {
       await pumpMyRecipesScreen(tester);
 
       await tapVisible(tester, find.text('Add New Recipe'));
 
-      expect(
-        find.text('Add recipe functionality will be available soon.'),
-        findsOneWidget,
-      );
+      expect(find.byType(AddEditRecipeScreen), findsOneWidget);
+      expect(find.text('Add Recipe'), findsOneWidget);
+      expect(find.text('Save Recipe'), findsOneWidget);
     });
 
     testWidgets('WT20.24 - View opens recipe details', (tester) async {
@@ -382,20 +416,22 @@ void main() {
       expect(find.byType(PersonalRecipeCard), findsNWidgets(2));
     });
 
-    testWidgets('WT20.27 - Edit displays the correct recipe message', (
-      tester,
-    ) async {
+    testWidgets('WT20.27 - Edit opens the correct recipe', (tester) async {
       await pumpMyRecipesScreen(tester);
 
       await tapVisible(tester, recipeAction('personal_001', 'Edit'));
 
-      expect(
-        find.text(
-          'Edit functionality for Homemade Pancakes '
-          'will be available soon.',
-        ),
-        findsOneWidget,
+      expect(find.byType(AddEditRecipeScreen), findsOneWidget);
+      expect(find.text('Edit Recipe'), findsOneWidget);
+      expect(find.text('Update Recipe'), findsOneWidget);
+
+      final screen = tester.widget<AddEditRecipeScreen>(
+        find.byType(AddEditRecipeScreen),
       );
+
+      expect(screen.recipe?.id, 'personal_001');
+      expect(screen.recipe?.name, 'Homemade Pancakes');
+      expect(screen.ownerId, 'test_user');
     });
   });
 
@@ -602,6 +638,196 @@ void main() {
 
       expect(find.text('No Recipes Yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('My Recipes Screen - Add Edit Integration', () {
+    testWidgets('WT20.46 - Saving first recipe updates empty collection', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester, recipes: []);
+
+      await tapVisible(tester, find.text('Add Your First Recipe'));
+      await fillNewRecipeForm(tester);
+      await tapVisible(tester, find.text('Save Recipe'));
+
+      expect(find.byType(AddEditRecipeScreen), findsNothing);
+      expect(find.byType(MyRecipesScreen), findsOneWidget);
+      expect(controller.recipeCount, 1);
+      expect(controller.recipes.first.name, 'Vegetable Soup');
+      expect(controller.recipes.first.source, 'personal');
+      expect(controller.recipes.first.ownerId, 'test_user');
+      expect(controller.recipes.first.ingredients.first.name, 'Carrot');
+      expect(controller.recipes.first.ingredients.first.quantity, 200.0);
+      expect(find.text('Vegetable Soup'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
+      expect(find.text('No Recipes Yet'), findsNothing);
+      expect(find.text('Recipe added successfully.'), findsOneWidget);
+    });
+
+    testWidgets('WT20.47 - Adding recipe preserves existing recipes', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester);
+
+      await tapVisible(tester, find.text('Add New Recipe'));
+      await fillNewRecipeForm(tester);
+      await tapVisible(tester, find.text('Save Recipe'));
+
+      expect(controller.recipeCount, 3);
+      expect(controller.getRecipeById('personal_001'), isNotNull);
+      expect(controller.getRecipeById('personal_002'), isNotNull);
+      expect(find.text('Vegetable Soup'), findsOneWidget);
+      expect(find.text('3 recipes found'), findsOneWidget);
+
+      final ids = controller.recipes.map((recipe) => recipe.id).toSet();
+
+      expect(ids.length, 3);
+    });
+
+    testWidgets('WT20.48 - Updating recipe preserves identity', (tester) async {
+      final controller = await pumpMyRecipesScreen(tester);
+      final original = controller.getRecipeById('personal_001')!;
+
+      await tapVisible(tester, recipeAction('personal_001', 'Edit'));
+
+      await enterRecipeField(tester, 'Recipe Name', 'Banana Pancakes');
+
+      await tapVisible(tester, find.text('Update Recipe'));
+
+      final updated = controller.getRecipeById('personal_001')!;
+
+      expect(controller.recipeCount, 2);
+      expect(updated.name, 'Banana Pancakes');
+      expect(updated.id, original.id);
+      expect(updated.ownerId, original.ownerId);
+      expect(updated.version, original.version + 1);
+      expect(updated.ingredients.first.name, 'Flour');
+      expect(find.text('Banana Pancakes'), findsOneWidget);
+      expect(find.text('Homemade Pancakes'), findsNothing);
+      expect(find.text('Recipe updated successfully.'), findsOneWidget);
+    });
+
+    testWidgets('WT20.49 - Successful addition clears active search', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester);
+
+      await enterSearch(tester, 'pancakes');
+
+      expect(controller.resultCount, 1);
+
+      await tapVisible(tester, find.text('Add New Recipe'));
+      await fillNewRecipeForm(tester);
+      await tapVisible(tester, find.text('Save Recipe'));
+
+      expect(controller.searchQuery, isEmpty);
+      expect(controller.recipeCount, 3);
+      expect(controller.resultCount, 3);
+
+      final searchField = tester.widget<TextField>(find.byType(TextField));
+
+      expect(searchField.controller!.text, isEmpty);
+      expect(find.text('Vegetable Soup'), findsOneWidget);
+      expect(find.text('3 recipes found'), findsOneWidget);
+    });
+
+    testWidgets('WT20.50 - Successful update clears active search', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester);
+
+      await enterSearch(tester, 'pancakes');
+
+      await tapVisible(tester, recipeAction('personal_001', 'Edit'));
+
+      await enterRecipeField(tester, 'Recipe Name', 'Breakfast Waffles');
+
+      await tapVisible(tester, find.text('Update Recipe'));
+
+      expect(controller.searchQuery, isEmpty);
+      expect(controller.recipeCount, 2);
+      expect(controller.resultCount, 2);
+
+      final searchField = tester.widget<TextField>(find.byType(TextField));
+
+      expect(searchField.controller!.text, isEmpty);
+      expect(find.text('Breakfast Waffles'), findsOneWidget);
+      expect(find.text('Chicken Fried Rice'), findsOneWidget);
+    });
+
+    testWidgets('WT20.51 - Discarding new recipe preserves collection', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester);
+
+      await tapVisible(tester, find.text('Add New Recipe'));
+
+      await enterRecipeField(tester, 'Recipe Name', 'Unsaved Recipe');
+
+      await tapVisible(tester, find.text('Cancel'));
+
+      expect(find.text('Discard Changes?'), findsOneWidget);
+
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AddEditRecipeScreen), findsNothing);
+      expect(controller.recipeCount, 2);
+      expect(find.text('Unsaved Recipe'), findsNothing);
+      expect(find.text('Homemade Pancakes'), findsOneWidget);
+      expect(find.text('Chicken Fried Rice'), findsOneWidget);
+    });
+
+    testWidgets('WT20.52 - Discarding edit preserves original recipe', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(tester);
+      final original = controller.getRecipeById('personal_001')!;
+
+      await tapVisible(tester, recipeAction('personal_001', 'Edit'));
+
+      await enterRecipeField(tester, 'Recipe Name', 'Unsaved Pancakes');
+
+      await tapVisible(tester, find.text('Cancel'));
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      final recipe = controller.getRecipeById('personal_001')!;
+
+      expect(controller.recipeCount, 2);
+      expect(recipe.name, original.name);
+      expect(recipe.version, original.version);
+      expect(find.text('Homemade Pancakes'), findsOneWidget);
+      expect(find.text('Unsaved Pancakes'), findsNothing);
+    });
+
+    testWidgets('WT20.53 - Deleting final recipe clears active search', (
+      tester,
+    ) async {
+      final controller = await pumpMyRecipesScreen(
+        tester,
+        recipes: [createRecipe()],
+      );
+
+      await enterSearch(tester, 'pancakes');
+
+      await openDeleteDialog(tester, 'personal_001');
+      await confirmDeletion(tester);
+
+      expect(controller.recipeCount, 0);
+      expect(controller.searchQuery, isEmpty);
+      expect(find.text('No Recipes Yet'), findsOneWidget);
+      expect(find.byType(RecipeSearchBar), findsNothing);
+
+      await tapVisible(tester, find.text('Add Your First Recipe'));
+      await fillNewRecipeForm(tester);
+      await tapVisible(tester, find.text('Save Recipe'));
+
+      expect(controller.recipeCount, 1);
+      expect(controller.searchQuery, isEmpty);
+      expect(find.text('Vegetable Soup'), findsOneWidget);
+      expect(find.text('1 recipe found'), findsOneWidget);
     });
   });
 }
