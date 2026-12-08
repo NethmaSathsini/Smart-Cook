@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/home/home_screen.dart';
 import 'package:smart_cook/views/navigation/main_navigation_screen.dart';
-import 'package:smart_cook/views/navigation/placeholder_screen.dart';
 import 'package:smart_cook/widgets/home/kitchen_summary_card.dart';
 import 'package:smart_cook/views/recipes/recipe_collection_screen.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +14,7 @@ import 'package:smart_cook/widgets/recipe/personal_recipe_card.dart';
 import 'package:smart_cook/controllers/ingredients_controller.dart';
 import 'package:smart_cook/views/ingredients/my_ingredients_screen.dart';
 import 'package:smart_cook/widgets/ingredient/ingredient_card.dart';
+import 'package:smart_cook/views/favourites/favourites_screen.dart';
 
 Widget buildTestApp() {
   return MaterialApp(
@@ -95,8 +95,12 @@ void expectSelectedScreen(WidgetTester tester, int index, String title) {
   } else {
     final screen = stack.children[index];
 
-    expect(screen, isA<PlaceholderScreen>());
-    expect((screen as PlaceholderScreen).title, title);
+    expect(index, 3);
+    expect(screen, isA<FavouritesScreen>());
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text(title)),
+      findsOneWidget,
+    );
   }
 
   expect(tester.takeException(), isNull);

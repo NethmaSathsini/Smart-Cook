@@ -8,6 +8,7 @@ import '../../models/recipe_model.dart';
 import '../../widgets/recipe/serving_size_selector.dart';
 import '../../widgets/recipe/recipe_ingredients_list.dart';
 import '../../widgets/recipe/cooking_instructions_list.dart';
+import '../../controllers/favourites_controller.dart';
 
 class RecipeDetailsScreen extends StatelessWidget {
   final RecipeModel recipe;
@@ -26,14 +27,32 @@ class RecipeDetailsScreen extends StatelessWidget {
 class _RecipeDetailsView extends StatelessWidget {
   const _RecipeDetailsView();
 
-  void _showFavouriteMessage(BuildContext context) {
+  void _toggleFavourite(
+    BuildContext context,
+    RecipeModel recipe,
+    FavouritesController? favouritesController,
+  ) {
+    String message;
+
+    if (favouritesController == null) {
+      message = 'Favourite functionality will be available soon.';
+    } else {
+      final wasFavourite = favouritesController.isRecipeFavourite(recipe);
+
+      final success = favouritesController.toggleFavourite(recipe);
+
+      if (success) {
+        message = wasFavourite
+            ? '${recipe.name} removed from favourites.'
+            : '${recipe.name} added to favourites.';
+      } else {
+        message = 'Unable to update favourites.';
+      }
+    }
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Favourite functionality will be available soon.'),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _buildImagePlaceholder() {
@@ -225,18 +244,30 @@ class _RecipeDetailsView extends StatelessWidget {
     final controller = context.watch<RecipeDetailsController>();
     final recipe = controller.recipe;
 
+    final favouritesController = context.watch<FavouritesController?>();
+
+    final isFavourite =
+        favouritesController?.isRecipeFavourite(recipe) ?? false;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Recipe Details'),
         actions: [
           IconButton(
-            onPressed: () => _showFavouriteMessage(context),
-            tooltip: 'Add to favourites',
-            icon: const Icon(Icons.favorite_border, color: AppColors.primary),
+            onPressed: () =>
+                _toggleFavourite(context, recipe, favouritesController),
+            tooltip: isFavourite
+                ? 'Remove from favourites'
+                : 'Add to favourites',
+            icon: Icon(
+              isFavourite ? Icons.favorite : Icons.favorite_border,
+              color: isFavourite ? AppColors.favourite : AppColors.primary,
+            ),
           ),
           const SizedBox(width: 8),
         ],
       ),
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

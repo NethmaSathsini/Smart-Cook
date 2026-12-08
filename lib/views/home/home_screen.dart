@@ -11,6 +11,10 @@ import '../../widgets/home/featured_recipes_section.dart';
 import '../../widgets/home/account_menu.dart';
 import '../recipes/recipe_details_screen.dart';
 
+import 'package:provider/provider.dart';
+
+import '../../controllers/favourites_controller.dart';
+
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onBrowseRecipes;
   final VoidCallback? onIngredients;
@@ -59,6 +63,8 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildKitchenSummary(BuildContext context) {
+    final favouritesController = context.watch<FavouritesController?>();
+
     final cards = [
       KitchenSummaryCard(
         icon: Icons.kitchen_outlined,
@@ -83,7 +89,7 @@ class HomeScreen extends StatelessWidget {
         icon: Icons.favorite_border,
         title: 'Favourites',
         description: 'Saved recipes',
-        count: 0,
+        count: favouritesController?.favouriteCount ?? 0,
         onTap:
             onFavourites ??
             () => _showMessage(context, 'Favourites will be available soon.'),
@@ -186,6 +192,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favouritesController = context.watch<FavouritesController?>();
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -243,8 +251,14 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _buildKitchenSummary(context),
               const SizedBox(height: 24),
+
               FeaturedRecipesSection(
                 recipes: SampleRecipes.featuredRecipes,
+                favouriteKeys:
+                    favouritesController?.favourites
+                        .map((favourite) => favourite.id)
+                        .toSet() ??
+                    <String>{},
                 onViewAll:
                     onBrowseRecipes ??
                     () => _showMessage(
@@ -254,15 +268,49 @@ class HomeScreen extends StatelessWidget {
                 onRecipeTap: (recipe) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                      builder: (_) {
+                        final screen = RecipeDetailsScreen(recipe: recipe);
+
+                        if (favouritesController == null) {
+                          return screen;
+                        }
+
+                        return ChangeNotifierProvider.value(
+                          value: favouritesController,
+                          child: screen,
+                        );
+                      },
                     ),
                   );
                 },
-                onFavouritePressed: (recipe) => _showMessage(
-                  context,
-                  'Favourite functionality will be available soon.',
-                ),
+                onFavouritePressed: (recipe) {
+                  if (favouritesController == null) {
+                    _showMessage(
+                      context,
+                      'Favourite functionality will be available soon.',
+                    );
+                    return;
+                  }
+
+                  final wasFavourite = favouritesController.isRecipeFavourite(
+                    recipe,
+                  );
+
+                  final success = favouritesController.toggleFavourite(recipe);
+
+                  if (success) {
+                    _showMessage(
+                      context,
+                      wasFavourite
+                          ? '${recipe.name} removed from favourites.'
+                          : '${recipe.name} added to favourites.',
+                    );
+                  } else {
+                    _showMessage(context, 'Unable to update favourites.');
+                  }
+                },
               ),
+
               const SizedBox(height: 24),
             ],
           ),

@@ -9,6 +9,8 @@ class PersonalRecipeCard extends StatelessWidget {
   final VoidCallback onView;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool isFavourite;
+  final VoidCallback? onFavouritePressed;
 
   const PersonalRecipeCard({
     super.key,
@@ -16,6 +18,8 @@ class PersonalRecipeCard extends StatelessWidget {
     required this.onView,
     required this.onEdit,
     required this.onDelete,
+    this.isFavourite = false,
+    this.onFavouritePressed,
   });
 
   Color _getDifficultyColor() {
@@ -81,12 +85,32 @@ class PersonalRecipeCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          recipe.name,
-          style: AppTypography.cardTitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                recipe.name,
+                style: AppTypography.cardTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (onFavouritePressed != null)
+              IconButton(
+                onPressed: onFavouritePressed,
+                tooltip: isFavourite
+                    ? 'Remove from favourites'
+                    : 'Add to favourites',
+                icon: Icon(
+                  isFavourite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavourite
+                      ? AppColors.favourite
+                      : AppColors.textSecondary,
+                ),
+              ),
+          ],
         ),
+
         const SizedBox(height: 8),
         Text(
           recipe.description,

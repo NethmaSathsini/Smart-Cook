@@ -9,11 +9,15 @@ import '../ingredient/ingredient_match_widget.dart';
 class RecommendationCard extends StatelessWidget {
   final RecommendationResultModel result;
   final VoidCallback onViewRecipe;
+  final bool isFavourite;
+  final VoidCallback? onFavouritePressed;
 
   const RecommendationCard({
     super.key,
     required this.result,
     required this.onViewRecipe,
+    this.isFavourite = false,
+    this.onFavouritePressed,
   });
 
   Color get _matchColor {
@@ -76,7 +80,27 @@ class RecommendationCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(recipe.name, style: AppTypography.sectionHeading),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(recipe.name, style: AppTypography.sectionHeading),
+            ),
+            if (onFavouritePressed != null)
+              IconButton(
+                onPressed: onFavouritePressed,
+                tooltip: isFavourite
+                    ? 'Remove from favourites'
+                    : 'Add to favourites',
+                icon: Icon(
+                  isFavourite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavourite
+                      ? AppColors.favourite
+                      : AppColors.textSecondary,
+                ),
+              ),
+          ],
+        ),
         const SizedBox(height: 6),
         Text(
           recipe.isPersonal ? 'Personal Recipe' : 'Default Recipe',

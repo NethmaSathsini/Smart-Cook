@@ -8,16 +8,55 @@ import '../../models/recipe_model.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/recipe/recommendation_card.dart';
 import '../recipes/recipe_details_screen.dart';
+import '../../controllers/favourites_controller.dart';
 
 class RecommendationsScreen extends StatelessWidget {
   const RecommendationsScreen({super.key});
 
   void _viewRecipe(BuildContext context, RecipeModel recipe) {
+    final favouritesController = context.read<FavouritesController?>();
+
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => RecipeDetailsScreen(recipe: recipe),
+        builder: (_) {
+          final screen = RecipeDetailsScreen(recipe: recipe);
+
+          if (favouritesController == null) {
+            return screen;
+          }
+
+          return ChangeNotifierProvider.value(
+            value: favouritesController,
+            child: screen,
+          );
+        },
       ),
     );
+  }
+
+  void _toggleFavourite(BuildContext context, RecipeModel recipe) {
+    final controller = context.read<FavouritesController?>();
+
+    if (controller == null) {
+      return;
+    }
+
+    final wasFavourite = controller.isRecipeFavourite(recipe);
+    final success = controller.toggleFavourite(recipe);
+
+    final String message;
+
+    if (success) {
+      message = wasFavourite
+          ? '${recipe.name} removed from favourites.'
+          : '${recipe.name} added to favourites.';
+    } else {
+      message = 'Unable to update favourites.';
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _buildIntroduction() {
@@ -257,6 +296,8 @@ class RecommendationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<RecommendationsController>();
 
+    final favouritesController = context.watch<FavouritesController?>();
+
     final results = controller.filteredRecommendations;
 
     return Scaffold(
@@ -286,8 +327,20 @@ class RecommendationsScreen extends StatelessWidget {
               ...results.map(
                 (result) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
+
                   child: RecommendationCard(
+                    key: ValueKey(
+                      '${result.recipe.source}_${result.recipe.id}',
+                    ),
                     result: result,
+                    isFavourite:
+                        favouritesController?.isRecipeFavourite(
+                          result.recipe,
+                        ) ??
+                        false,
+                    onFavouritePressed: favouritesController == null
+                        ? null
+                        : () => _toggleFavourite(context, result.recipe),
                     onViewRecipe: () {
                       _viewRecipe(context, result.recipe);
                     },

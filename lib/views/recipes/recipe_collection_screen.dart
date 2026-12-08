@@ -9,6 +9,7 @@ import '../../widgets/recipe/recipe_card.dart';
 import '../../widgets/recipe/recipe_filter_section.dart';
 import '../../widgets/recipe/recipe_search_bar.dart';
 import 'recipe_details_screen.dart';
+import '../../controllers/favourites_controller.dart';
 
 class RecipeCollectionScreen extends StatefulWidget {
   const RecipeCollectionScreen({super.key});
@@ -43,28 +44,66 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
     controller.updateSearchQuery('');
   }
 
-  Widget _buildRecipeCard(RecipeModel recipe) {
+  Widget _buildRecipeCard(
+    RecipeModel recipe,
+    FavouritesController? favouritesController,
+  ) {
     return RecipeCard(
+      key: ValueKey('${recipe.source}_${recipe.id}'),
       name: recipe.name,
       description: recipe.description,
       totalTime: recipe.totalTime,
       difficulty: recipe.difficulty,
       servings: recipe.servings,
       imagePath: recipe.imagePath,
+      isFavourite: favouritesController?.isRecipeFavourite(recipe) ?? false,
       onTap: () {
+        FocusScope.of(context).unfocus();
+
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+            builder: (_) {
+              final screen = RecipeDetailsScreen(recipe: recipe);
+
+              if (favouritesController == null) {
+                return screen;
+              }
+
+              return ChangeNotifierProvider.value(
+                value: favouritesController,
+                child: screen,
+              );
+            },
           ),
         );
       },
       onFavouritePressed: () {
-        _showMessage('Favourite functionality will be available soon.');
+        if (favouritesController == null) {
+          _showMessage('Favourite functionality will be available soon.');
+          return;
+        }
+
+        final wasFavourite = favouritesController.isRecipeFavourite(recipe);
+
+        final success = favouritesController.toggleFavourite(recipe);
+
+        if (success) {
+          _showMessage(
+            wasFavourite
+                ? '${recipe.name} removed from favourites.'
+                : '${recipe.name} added to favourites.',
+          );
+        } else {
+          _showMessage('Unable to update favourites.');
+        }
       },
     );
   }
 
-  Widget _buildRecipeList(List<RecipeModel> recipes) {
+  Widget _buildRecipeList(
+    List<RecipeModel> recipes,
+    FavouritesController? favouritesController,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -84,7 +123,10 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
           spacing: spacing,
           runSpacing: spacing,
           children: recipes.map((recipe) {
-            return SizedBox(width: cardWidth, child: _buildRecipeCard(recipe));
+            return SizedBox(
+              width: cardWidth,
+              child: _buildRecipeCard(recipe, favouritesController),
+            );
           }).toList(),
         );
       },
@@ -94,6 +136,8 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<RecipeCollectionController>();
+
+    final favouritesController = context.watch<FavouritesController?>();
 
     final recipes = controller.filteredRecipes;
 
@@ -148,7 +192,7 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
                   onAction: () => _clearFilters(controller),
                 )
               else
-                _buildRecipeList(recipes),
+                _buildRecipeList(recipes, favouritesController),
               const SizedBox(height: 24),
             ],
           ),

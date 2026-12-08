@@ -11,6 +11,7 @@ import '../../widgets/recipe/personal_recipe_card.dart';
 import '../../widgets/recipe/recipe_search_bar.dart';
 import 'recipe_details_screen.dart';
 import 'add_edit_recipe_screen.dart';
+import '../../controllers/favourites_controller.dart';
 
 class MyRecipesScreen extends StatefulWidget {
   const MyRecipesScreen({super.key});
@@ -79,9 +80,46 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
   void _handleViewRecipe(RecipeModel recipe) {
     FocusScope.of(context).unfocus();
 
+    final favouritesController = context.read<FavouritesController?>();
+
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => RecipeDetailsScreen(recipe: recipe)),
+      MaterialPageRoute(
+        builder: (_) {
+          final screen = RecipeDetailsScreen(recipe: recipe);
+
+          if (favouritesController == null) {
+            return screen;
+          }
+
+          return ChangeNotifierProvider.value(
+            value: favouritesController,
+            child: screen,
+          );
+        },
+      ),
     );
+  }
+
+  void _handleToggleFavourite(RecipeModel recipe) {
+    final controller = context.read<FavouritesController?>();
+
+    if (controller == null) {
+      _showMessage('Favourite functionality will be available soon.');
+      return;
+    }
+
+    final wasFavourite = controller.isRecipeFavourite(recipe);
+    final success = controller.toggleFavourite(recipe);
+
+    if (success) {
+      _showMessage(
+        wasFavourite
+            ? '${recipe.name} removed from favourites.'
+            : '${recipe.name} added to favourites.',
+      );
+    } else {
+      _showMessage('Unable to update favourites.');
+    }
   }
 
   Future<void> _handleEditRecipe(RecipeModel recipe) async {
@@ -166,6 +204,10 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     }
 
     if (deleted) {
+      context.read<FavouritesController?>()?.removePersonalRecipeFavourite(
+        recipe.id,
+      );
+
       _showMessage('Recipe deleted successfully.');
     } else {
       _showMessage('Unable to delete the recipe.');
@@ -173,12 +215,20 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
   }
 
   Widget _buildRecipeCard(RecipeModel recipe) {
-    return PersonalRecipeCard(
-      key: ValueKey(recipe.id),
-      recipe: recipe,
-      onView: () => _handleViewRecipe(recipe),
-      onEdit: () => _handleEditRecipe(recipe),
-      onDelete: () => _handleDeleteRecipe(recipe),
+    return Consumer<FavouritesController?>(
+      builder: (context, favouritesController, child) {
+        return PersonalRecipeCard(
+          key: ValueKey(recipe.id),
+          recipe: recipe,
+          isFavourite: favouritesController?.isRecipeFavourite(recipe) ?? false,
+          onFavouritePressed: favouritesController == null
+              ? null
+              : () => _handleToggleFavourite(recipe),
+          onView: () => _handleViewRecipe(recipe),
+          onEdit: () => _handleEditRecipe(recipe),
+          onDelete: () => _handleDeleteRecipe(recipe),
+        );
+      },
     );
   }
 
