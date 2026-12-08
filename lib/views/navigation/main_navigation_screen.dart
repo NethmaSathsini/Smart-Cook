@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/recipe_collection_controller.dart';
+import '../../controllers/recommendations_controller.dart';
 import '../home/home_screen.dart';
 import '../ingredients/my_ingredients_screen.dart';
 import '../recipes/my_recipes_screen.dart';
 import '../recipes/recipe_collection_screen.dart';
+import '../recommendations/recommendations_screen.dart';
 import 'placeholder_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -19,29 +21,6 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
-
-  late final List<Widget> _screens;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _screens = [
-      HomeScreen(
-        onBrowseRecipes: () => _onTabSelected(1),
-        onIngredients: () => _onTabSelected(2),
-        onFavourites: () => _onTabSelected(3),
-        onMyRecipes: () => _onTabSelected(4),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => RecipeCollectionController(),
-        child: const RecipeCollectionScreen(),
-      ),
-      const MyIngredientsScreen(),
-      const PlaceholderScreen(title: 'Favourites', icon: Icons.favorite_border),
-      const MyRecipesScreen(),
-    ];
-  }
 
   void _onTabSelected(int index) {
     if (_selectedIndex == index) {
@@ -55,46 +34,97 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
+  void _openRecommendations(BuildContext providerContext) {
+    FocusScope.of(providerContext).unfocus();
+
+    ScaffoldMessenger.of(providerContext).hideCurrentSnackBar();
+
+    final ingredientsController = providerContext.read<IngredientsController>();
+
+    final recipeCollectionController = providerContext
+        .read<RecipeCollectionController>();
+
+    final myRecipesController = providerContext.read<MyRecipesController>();
+
+    Navigator.of(providerContext).push(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => RecommendationsController(
+            availableIngredientNames:
+                ingredientsController.availableIngredientNames,
+            defaultRecipes: recipeCollectionController.recipes,
+            personalRecipes: myRecipesController.recipes,
+          ),
+          child: const RecommendationsScreen(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => MyRecipesController()),
         ChangeNotifierProvider(create: (_) => IngredientsController()),
+        ChangeNotifierProvider(create: (_) => RecipeCollectionController()),
       ],
-      child: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: _screens),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _onTabSelected,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home',
+      child: Builder(
+        builder: (providerContext) {
+          final screens = [
+            HomeScreen(
+              onBrowseRecipes: () => _onTabSelected(1),
+              onIngredients: () => _onTabSelected(2),
+              onFavourites: () => _onTabSelected(3),
+              onMyRecipes: () => _onTabSelected(4),
+              onFindRecipes: () => _openRecommendations(providerContext),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.restaurant_menu_outlined),
-              selectedIcon: Icon(Icons.restaurant_menu),
-              label: 'Recipes',
+            const RecipeCollectionScreen(),
+            MyIngredientsScreen(
+              onFindRecipes: () => _openRecommendations(providerContext),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.kitchen_outlined),
-              selectedIcon: Icon(Icons.kitchen),
-              label: 'Ingredients',
+            const PlaceholderScreen(
+              title: 'Favourites',
+              icon: Icons.favorite_border,
             ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite),
-              label: 'Favourites',
+            const MyRecipesScreen(),
+          ];
+
+          return Scaffold(
+            body: IndexedStack(index: _selectedIndex, children: screens),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _onTabSelected,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.restaurant_menu_outlined),
+                  selectedIcon: Icon(Icons.restaurant_menu),
+                  label: 'Recipes',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.kitchen_outlined),
+                  selectedIcon: Icon(Icons.kitchen),
+                  label: 'Ingredients',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_border),
+                  selectedIcon: Icon(Icons.favorite),
+                  label: 'Favourites',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book),
+                  label: 'My Recipes',
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book),
-              label: 'My Recipes',
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

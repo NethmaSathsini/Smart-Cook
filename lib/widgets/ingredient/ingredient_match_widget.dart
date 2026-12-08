@@ -20,12 +20,16 @@ class IngredientMatchWidget extends StatelessWidget {
       ? 0.0
       : matchedIngredients.length / totalIngredients;
 
+  int get matchPercentage => totalIngredients == 0
+      ? 0
+      : (matchedIngredients.length * 100) ~/ totalIngredients;
+
   Color get matchColor {
-    if (matchRatio >= 0.75) {
+    if (matchPercentage >= 80) {
       return AppColors.success;
     }
 
-    if (matchRatio >= 0.5) {
+    if (matchPercentage >= 50) {
       return const Color(0xFF946200);
     }
 
@@ -95,7 +99,7 @@ class IngredientMatchWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percentage = (matchRatio * 100).floor();
+    final percentage = matchPercentage;
 
     return Card(
       child: Padding(

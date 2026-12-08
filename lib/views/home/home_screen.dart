@@ -16,6 +16,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onIngredients;
   final VoidCallback? onFavourites;
   final VoidCallback? onMyRecipes;
+  final VoidCallback? onFindRecipes;
 
   const HomeScreen({
     super.key,
@@ -23,6 +24,7 @@ class HomeScreen extends StatelessWidget {
     this.onIngredients,
     this.onFavourites,
     this.onMyRecipes,
+    this.onFindRecipes,
   });
 
   void _showMessage(BuildContext context, String message) {
@@ -229,10 +231,12 @@ class HomeScreen extends StatelessWidget {
               const WelcomeSection(userName: 'Chef'),
               const SizedBox(height: 24),
               RecommendationBanner(
-                onPressed: () => _showMessage(
-                  context,
-                  'Recipe recommendations will be available soon.',
-                ),
+                onPressed:
+                    onFindRecipes ??
+                    () => _showMessage(
+                      context,
+                      'Recipe recommendations will be available soon.',
+                    ),
               ),
               const SizedBox(height: 24),
               const Text('Your Kitchen', style: AppTypography.sectionHeading),
