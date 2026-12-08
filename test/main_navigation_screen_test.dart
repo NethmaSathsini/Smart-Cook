@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/home/home_screen.dart';
@@ -163,6 +163,30 @@ void addNavigationTestIngredients(IngredientsController controller) {
     name: 'Milk',
     quantity: 500,
     unit: 'ml',
+  );
+}
+
+void expectDashboardCount(
+  WidgetTester tester,
+  String title,
+  int expectedCount,
+) {
+  final finder = find.descendant(
+    of: find.byType(HomeScreen),
+    matching: find.byWidgetPredicate(
+      (widget) => widget is KitchenSummaryCard && widget.title == title,
+    ),
+  );
+
+  expect(finder, findsOneWidget);
+
+  final card = tester.widget<KitchenSummaryCard>(finder);
+
+  expect(card.count, expectedCount);
+
+  expect(
+    find.descendant(of: finder, matching: find.text('$expectedCount')),
+    findsOneWidget,
   );
 }
 
@@ -831,5 +855,222 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+  group('Home Dashboard Count Tests', () {
+    testWidgets('HDC01 - Initial dashboard counts', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 0);
+      expectDashboardCount(tester, 'My Recipes', 0);
+      expectDashboardCount(tester, 'Favourites', 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC02 - Ingredient count increases', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getIngredientsController(tester);
+
+      addNavigationTestIngredients(controller);
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 2);
+      expectDashboardCount(tester, 'My Recipes', 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC03 - Ingredient update preserves count', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getIngredientsController(tester);
+
+      addNavigationTestIngredients(controller);
+
+      await tester.pumpAndSettle();
+
+      expect(
+        controller.updateIngredient(
+          id: 'ingredient_001',
+          name: 'Carrot',
+          quantity: 300,
+          unit: 'g',
+        ),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC04 - Ingredient count decreases', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getIngredientsController(tester);
+
+      addNavigationTestIngredients(controller);
+
+      await tester.pumpAndSettle();
+
+      expect(controller.deleteIngredient('ingredient_001'), isTrue);
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC05 - Personal recipe count increases', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getMyRecipesController(tester);
+
+      expect(controller.addRecipe(createPersonalRecipe()), isTrue);
+
+      expect(
+        controller.addRecipe(
+          createPersonalRecipe(id: 'personal_002', name: 'Vegetable Soup'),
+        ),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'My Recipes', 2);
+      expectDashboardCount(tester, 'Ingredients', 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC06 - Recipe update preserves count', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getMyRecipesController(tester);
+
+      expect(controller.addRecipe(createPersonalRecipe()), isTrue);
+
+      await tester.pumpAndSettle();
+
+      expect(
+        controller.updateRecipe(createPersonalRecipe(name: 'Banana Pancakes')),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'My Recipes', 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC07 - Personal recipe count decreases', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final controller = getMyRecipesController(tester);
+
+      controller.addRecipe(createPersonalRecipe());
+
+      controller.addRecipe(
+        createPersonalRecipe(id: 'personal_002', name: 'Vegetable Soup'),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(controller.deleteRecipe('personal_001'), isTrue);
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'My Recipes', 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC08 - Search does not change dashboard totals', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final ingredientsController = getIngredientsController(tester);
+      final recipesController = getMyRecipesController(tester);
+
+      addNavigationTestIngredients(ingredientsController);
+
+      recipesController.addRecipe(createPersonalRecipe());
+
+      recipesController.addRecipe(
+        createPersonalRecipe(id: 'personal_002', name: 'Vegetable Soup'),
+      );
+
+      ingredientsController.updateSearchQuery('Milk');
+      recipesController.updateSearchQuery('Soup');
+
+      await tester.pumpAndSettle();
+
+      expect(ingredientsController.resultCount, 1);
+      expect(recipesController.resultCount, 1);
+
+      expectDashboardCount(tester, 'Ingredients', 2);
+      expectDashboardCount(tester, 'My Recipes', 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC09 - Dashboard counts survive tab switching', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      addNavigationTestIngredients(getIngredientsController(tester));
+
+      getMyRecipesController(tester).addRecipe(createPersonalRecipe());
+
+      await tester.pumpAndSettle();
+
+      await selectTab(tester, 'Recipes');
+      await selectTab(tester, 'Ingredients');
+      await selectTab(tester, 'Favourites');
+      await selectTab(tester, 'My Recipes');
+      await selectTab(tester, 'Home');
+
+      expectDashboardCount(tester, 'Ingredients', 2);
+      expectDashboardCount(tester, 'My Recipes', 1);
+      expectDashboardCount(tester, 'Favourites', 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('HDC10 - Dashboard counts return to zero', (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      final ingredientsController = getIngredientsController(tester);
+      final recipesController = getMyRecipesController(tester);
+
+      addNavigationTestIngredients(ingredientsController);
+
+      recipesController.addRecipe(createPersonalRecipe());
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 2);
+      expectDashboardCount(tester, 'My Recipes', 1);
+
+      ingredientsController.deleteIngredient('ingredient_001');
+      ingredientsController.deleteIngredient('ingredient_002');
+      recipesController.deleteRecipe('personal_001');
+
+      await tester.pumpAndSettle();
+
+      expectDashboardCount(tester, 'Ingredients', 0);
+      expectDashboardCount(tester, 'My Recipes', 0);
+      expectDashboardCount(tester, 'Favourites', 0);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

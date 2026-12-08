@@ -14,6 +14,8 @@ import '../recipes/recipe_details_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/favourites_controller.dart';
+import '../../controllers/ingredients_controller.dart';
+import '../../controllers/my_recipes_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onBrowseRecipes;
@@ -64,13 +66,15 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildKitchenSummary(BuildContext context) {
     final favouritesController = context.watch<FavouritesController?>();
+    final ingredientsController = context.watch<IngredientsController?>();
+    final myRecipesController = context.watch<MyRecipesController?>();
 
     final cards = [
       KitchenSummaryCard(
         icon: Icons.kitchen_outlined,
         title: 'Ingredients',
         description: 'Available ingredients',
-        count: 0,
+        count: ingredientsController?.ingredientCount ?? 0,
         onTap:
             onIngredients ??
             () =>
@@ -80,7 +84,7 @@ class HomeScreen extends StatelessWidget {
         icon: Icons.menu_book_outlined,
         title: 'My Recipes',
         description: 'Personal recipes',
-        count: 0,
+        count: myRecipesController?.recipeCount ?? 0,
         onTap:
             onMyRecipes ??
             () => _showMessage(context, 'My Recipes will be available soon.'),
