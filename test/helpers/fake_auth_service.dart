@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_cook/services/auth_service.dart';
+import 'package:smart_cook/models/user_profile_model.dart';
 
 class FakeAuthUser extends Fake implements User {
   @override
@@ -33,6 +34,21 @@ class FakeAuthService implements AuthService {
 
   @override
   User? get currentUser => _currentUser;
+
+  @override
+  UserProfileModel? get currentProfile {
+    final user = _currentUser;
+
+    if (user == null) {
+      return null;
+    }
+
+    return UserProfileModel(
+      uid: user.uid,
+      fullName: user.displayName!,
+      email: user.email!,
+    );
+  }
 
   @override
   Stream<User?> get authStateChanges => Stream.value(_currentUser);

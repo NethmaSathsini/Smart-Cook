@@ -39,6 +39,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return 'Full name is required';
     }
 
+    if (name.length > 100) {
+      return 'Full name must not exceed 100 characters';
+    }
+
     return null;
   }
 

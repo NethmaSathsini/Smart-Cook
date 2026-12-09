@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +14,31 @@ import 'views/auth/login_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  const useEmulator =
+      kDebugMode &&
+      bool.fromEnvironment('USE_FIREBASE_EMULATOR', defaultValue: false);
+
+  if (useEmulator) {
+    await Firebase.initializeApp();
+
+    await FirebaseAuth.instance.useAuthEmulator(
+      '127.0.0.1',
+      9099,
+      automaticHostMapping: false,
+    );
+
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      '127.0.0.1',
+      8080,
+      automaticHostMapping: false,
+    );
+
+    debugPrint('Firebase Emulator mode enabled');
+  } else {
+    await Firebase.initializeApp();
+
+    debugPrint('Cloud Firebase mode enabled');
+  }
 
   debugPrint('Firebase initialized successfully');
   debugPrint('Firebase Project ID: ${Firebase.app().options.projectId}');

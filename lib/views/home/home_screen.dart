@@ -232,6 +232,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final favouritesController = context.watch<FavouritesController?>();
+    final authController = context.watch<AuthController?>();
+
+    final profileName = authController?.currentProfile?.fullName.trim();
+    final displayName = authController?.currentUser?.displayName?.trim();
+
+    final userName = profileName != null && profileName.isNotEmpty
+        ? profileName
+        : displayName != null && displayName.isNotEmpty
+        ? displayName
+        : 'Chef';
 
     return Scaffold(
       appBar: AppBar(
@@ -270,7 +280,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const WelcomeSection(userName: 'Chef'),
+              WelcomeSection(userName: userName),
               const SizedBox(height: 24),
               RecommendationBanner(
                 onPressed:

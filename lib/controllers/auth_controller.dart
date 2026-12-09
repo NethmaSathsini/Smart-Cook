@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../services/auth_service.dart';
+import '../models/user_profile_model.dart';
 
 class AuthController extends ChangeNotifier {
   final AuthService _authService;
@@ -17,6 +18,8 @@ class AuthController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   User? get currentUser => _authService.currentUser;
+
+  UserProfileModel? get currentProfile => _authService.currentProfile;
 
   bool get isAuthenticated => currentUser != null;
 
@@ -86,6 +89,8 @@ class AuthController extends ChangeNotifier {
     switch (code) {
       case 'invalid-email':
         return 'Please enter a valid email address.';
+      case 'invalid-full-name':
+        return 'Please enter a valid full name of up to 100 characters.';
       case 'email-already-in-use':
         return 'An account already exists with this email.';
       case 'weak-password':
@@ -109,6 +114,12 @@ class AuthController extends ChangeNotifier {
         return 'Please log in again to continue.';
       case 'profile-update-failed':
         return 'Account created, but profile setup failed. Please log in to continue.';
+      case 'profile-load-failed':
+        return 'Unable to load your profile. Please try again.';
+      case 'profile-details-missing':
+        return 'Your profile details are incomplete. Please contact support.';
+      case 'session-cleanup-failed':
+        return 'Unable to reset your session. Please log out and try again.';
       default:
         return 'Authentication failed. Please try again.';
     }
