@@ -1,8 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'controllers/auth_controller.dart';
 import 'core/constants/app_branding.dart';
 import 'core/theme/app_theme.dart';
+import 'services/auth_service.dart';
 import 'views/auth/login_screen.dart';
 
 Future<void> main() async {
@@ -13,7 +16,12 @@ Future<void> main() async {
   debugPrint('Firebase initialized successfully');
   debugPrint('Firebase Project ID: ${Firebase.app().options.projectId}');
 
-  runApp(const SmartCookApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AuthController(AuthService()),
+      child: const SmartCookApp(),
+    ),
+  );
 }
 
 class SmartCookApp extends StatelessWidget {

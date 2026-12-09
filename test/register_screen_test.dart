@@ -4,13 +4,24 @@ import 'package:smart_cook/core/constants/app_branding.dart';
 import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/auth/login_screen.dart';
 import 'package:smart_cook/views/auth/register_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_cook/controllers/auth_controller.dart';
 
-Widget buildTestApp() {
-  return MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen());
+import 'helpers/fake_auth_service.dart';
+
+Widget buildTestApp({FakeAuthService? authService}) {
+  return ChangeNotifierProvider(
+    create: (_) => AuthController(authService ?? FakeAuthService()),
+    child: MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+  );
 }
 
-Future<void> openRegisterScreen(WidgetTester tester) async {
-  await tester.pumpWidget(buildTestApp());
+Future<void> openRegisterScreen(
+  WidgetTester tester, {
+  FakeAuthService? authService,
+}) async {
+  await tester.pumpWidget(buildTestApp(authService: authService));
+
   await tester.pumpAndSettle();
 
   final registerLink = find.widgetWithText(TextButton, 'Register');
@@ -149,22 +160,28 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('WT11.8 - Valid registration details', (tester) async {
-      await openRegisterScreen(tester);
+    testWidgets('WT11.8 - Successful registration returns to Login Screen', (
+      tester,
+    ) async {
+      final authService = FakeAuthService();
+
+      await openRegisterScreen(tester, authService: authService);
+
       await enterRegisterDetails(tester);
       await pressRegister(tester);
 
+      expect(authService.registerCallCount, 1);
+      expect(authService.logoutCallCount, 1);
+      expect(authService.currentUser, isNull);
+
       expect(
-        find.text(
-          'Input validation successful. Registration is not connected yet.',
-        ),
+        find.text('Registration successful. Please log in.'),
         findsOneWidget,
       );
 
-      expect(find.text('Full name is required'), findsNothing);
-      expect(find.text('Email is required'), findsNothing);
-      expect(find.text('Password is required'), findsNothing);
-      expect(find.text('Passwords do not match'), findsNothing);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(RegisterScreen), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('WT11.9 - Password visibility toggle', (tester) async {

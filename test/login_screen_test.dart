@@ -4,9 +4,17 @@ import 'package:smart_cook/core/constants/app_branding.dart';
 import 'package:smart_cook/core/theme/app_theme.dart';
 import 'package:smart_cook/views/auth/login_screen.dart';
 import 'package:smart_cook/views/auth/register_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_cook/controllers/auth_controller.dart';
+import 'package:smart_cook/views/navigation/main_navigation_screen.dart';
 
-Widget buildTestApp() {
-  return MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen());
+import 'helpers/fake_auth_service.dart';
+
+Widget buildTestApp({FakeAuthService? authService}) {
+  return ChangeNotifierProvider(
+    create: (_) => AuthController(authService ?? FakeAuthService()),
+    child: MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+  );
 }
 
 Future<void> enterLoginDetails(
@@ -90,10 +98,12 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('WT10.5 - Accepts valid login input', (
+    testWidgets('WT10.5 - Successful login opens Home Screen', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(buildTestApp());
+      final authService = FakeAuthService();
+
+      await tester.pumpWidget(buildTestApp(authService: authService));
 
       await enterLoginDetails(
         tester,
@@ -103,15 +113,11 @@ void main() {
 
       await pressLogin(tester);
 
-      expect(find.text('Email is required'), findsNothing);
-      expect(find.text('Password is required'), findsNothing);
-      expect(find.text('Please enter a valid email address'), findsNothing);
-      expect(
-        find.text(
-          'Input validation successful. Authentication is not connected yet.',
-        ),
-        findsOneWidget,
-      );
+      expect(authService.loginCallCount, 1);
+      expect(authService.currentUser, isNotNull);
+      expect(find.byType(MainNavigationScreen), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('WT10.6 - Toggles password visibility', (

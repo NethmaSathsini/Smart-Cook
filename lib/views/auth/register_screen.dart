@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../controllers/auth_controller.dart';
 import '../../core/constants/app_branding.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -80,8 +82,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
     FocusScope.of(context).unfocus();
+
+    final authController = context.read<AuthController>();
+
+    if (authController.isLoading) {
+      return;
+    }
 
     if (!_formKey.currentState!.validate()) {
       return;
@@ -89,16 +97,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Input validation successful. Registration is not connected yet.',
-        ),
-      ),
+    final success = await authController.register(
+      fullName: _nameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
     );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registration successful. Please log in.'),
+        ),
+      );
+
+      Navigator.of(context).pop();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authController.errorMessage ??
+                'Registration failed. Please try again.',
+          ),
+        ),
+      );
+    }
   }
 
   void _handleLogin() {
+    if (context.read<AuthController>().isLoading) {
+      return;
+    }
+
     FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     Navigator.of(context).maybePop();
@@ -106,119 +139,128 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back to login',
-          onPressed: _handleLogin,
+    final isLoading = context.watch<AuthController>().isLoading;
+
+    return PopScope(
+      canPop: !isLoading,
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back to login',
+            onPressed: isLoading ? null : _handleLogin,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Image.asset(
-                        AppBranding.logoPath,
-                        width: 80,
-                        height: 80,
-                        fit: BoxFit.contain,
-                        semanticLabel: 'Smart Cook logo',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      AppBranding.appName,
-                      style: AppTypography.appTitle,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      AppBranding.tagline,
-                      style: AppTypography.supportingText,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    const Text(
-                      'Create Account',
-                      style: AppTypography.screenHeading,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Start your smart cooking journey today.',
-                      style: AppTypography.bodyText,
-                    ),
-                    const SizedBox(height: 24),
-                    CustomTextField(
-                      controller: _nameController,
-                      label: 'Full Name',
-                      hintText: 'Enter your full name',
-                      prefixIcon: Icons.person_outline,
-                      keyboardType: TextInputType.name,
-                      validator: _validateName,
-                    ),
-                    const SizedBox(height: 16),
-                    CustomTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hintText: 'Enter your email',
-                      prefixIcon: Icons.email_outlined,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: _validateEmail,
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _passwordController,
-                      label: 'Password',
-                      hintText: 'Create a password',
-                      validator: _validatePassword,
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Use at least 8 characters.',
-                      style: AppTypography.supportingText,
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _confirmPasswordController,
-                      label: 'Confirm Password',
-                      hintText: 'Confirm your password',
-                      validator: _validateConfirmPassword,
-                    ),
-                    const SizedBox(height: 24),
-                    PrimaryButton(text: 'Register', onPressed: _handleRegister),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text(
-                          'Already have an account?',
-                          style: AppTypography.supportingText,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          AppBranding.logoPath,
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.contain,
+                          semanticLabel: 'Smart Cook logo',
                         ),
-                        TextButton(
-                          onPressed: _handleLogin,
-                          child: Text(
-                            'Login',
-                            style: AppTypography.bodyText.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        AppBranding.appName,
+                        style: AppTypography.appTitle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        AppBranding.tagline,
+                        style: AppTypography.supportingText,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 32),
+                      const Text(
+                        'Create Account',
+                        style: AppTypography.screenHeading,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Start your smart cooking journey today.',
+                        style: AppTypography.bodyText,
+                      ),
+                      const SizedBox(height: 24),
+                      CustomTextField(
+                        controller: _nameController,
+                        label: 'Full Name',
+                        hintText: 'Enter your full name',
+                        prefixIcon: Icons.person_outline,
+                        keyboardType: TextInputType.name,
+                        validator: _validateName,
+                      ),
+                      const SizedBox(height: 16),
+                      CustomTextField(
+                        controller: _emailController,
+                        label: 'Email',
+                        hintText: 'Enter your email',
+                        prefixIcon: Icons.email_outlined,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: _validateEmail,
+                      ),
+                      const SizedBox(height: 16),
+                      PasswordField(
+                        controller: _passwordController,
+                        label: 'Password',
+                        hintText: 'Create a password',
+                        validator: _validatePassword,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Use at least 8 characters.',
+                        style: AppTypography.supportingText,
+                      ),
+                      const SizedBox(height: 16),
+                      PasswordField(
+                        controller: _confirmPasswordController,
+                        label: 'Confirm Password',
+                        hintText: 'Confirm your password',
+                        validator: _validateConfirmPassword,
+                      ),
+                      const SizedBox(height: 24),
+                      PrimaryButton(
+                        text: 'Register',
+                        onPressed: isLoading ? null : _handleRegister,
+                        isLoading: isLoading,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'Already have an account?',
+                            style: AppTypography.supportingText,
+                          ),
+                          TextButton(
+                            onPressed: isLoading ? null : _handleLogin,
+                            child: Text(
+                              'Login',
+                              style: AppTypography.bodyText.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

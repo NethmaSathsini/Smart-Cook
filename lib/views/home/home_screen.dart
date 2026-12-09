@@ -16,6 +16,8 @@ import 'package:provider/provider.dart';
 import '../../controllers/favourites_controller.dart';
 import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
+import '../../controllers/auth_controller.dart';
+import '../auth/login_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onBrowseRecipes;
@@ -38,6 +40,39 @@ class HomeScreen extends StatelessWidget {
 
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final authController = context.read<AuthController?>();
+
+    if (authController == null) {
+      _showMessage(context, 'Logout functionality will be available soon.');
+      return;
+    }
+
+    if (authController.isLoading) {
+      return;
+    }
+
+    final success = await authController.logout();
+
+    if (!context.mounted) {
+      return;
+    }
+
+    if (success) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } else {
+      _showMessage(
+        context,
+        authController.errorMessage ?? 'Unable to log out. Please try again.',
+      );
+    }
   }
 
   double _measureTextHeight(
@@ -202,12 +237,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         actions: [
-          AccountMenu(
-            onLogout: () => _showMessage(
-              context,
-              'Logout functionality will be available soon.',
-            ),
-          ),
+          AccountMenu(onLogout: () => _handleLogout(context)),
           const SizedBox(width: 8),
         ],
         title: Row(
