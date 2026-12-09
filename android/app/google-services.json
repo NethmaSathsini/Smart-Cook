@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "658209492723",
+    "project_id": "smart-cook-ada0d",
+    "storage_bucket": "smart-cook-ada0d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658209492723:android:e8e7a6f93623d2cb3ab186",
+        "android_client_info": {
+          "package_name": "com.smartcook.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2NfZ9wDkBbEim_EGaakin2e7y2ZZdvyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
