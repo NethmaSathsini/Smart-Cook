@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../controllers/sync_controller.dart';
+
 import '../../core/constants/app_branding.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -61,6 +63,16 @@ class HomeScreen extends StatelessWidget {
       return;
     }
 
+    if (context.read<SyncController?>()?.hasPendingWrites == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Wait for pending changes to synchronize before logging out.',
+          ),
+        ),
+      );
+      return;
+    }
     final success = await authController.logout();
 
     if (!context.mounted) {
@@ -435,8 +447,8 @@ class HomeScreen extends StatelessWidget {
                     _showMessage(
                       context,
                       wasFavourite
-                          ? '${recipe.name} removed from favourites.'
-                          : '${recipe.name} added to favourites.',
+                          ? 'Favourite removal submitted.'
+                          : 'Favourite addition submitted.',
                     );
                   } else {
                     _showMessage(

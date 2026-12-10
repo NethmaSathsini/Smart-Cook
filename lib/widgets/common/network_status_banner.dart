@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../controllers/sync_controller.dart';
 
 import '../../controllers/connectivity_controller.dart';
 
@@ -8,10 +11,19 @@ class NetworkStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sync = context.watch<SyncController?>();
     final String message;
     final IconData icon;
     final Color color;
-    if (controller.isChecking) {
+    if (sync?.hasError == true) {
+      message = sync!.errorMessage!;
+      icon = Icons.warning_amber;
+      color = const Color(0xFF9A5800);
+    } else if (sync?.hasPendingWrites == true) {
+      message = 'Changes awaiting server confirmation';
+      icon = Icons.sync;
+      color = const Color(0xFF455A64);
+    } else if (controller.isChecking) {
       message = 'Checking network...';
       icon = Icons.sync;
       color = const Color(0xFF455A64);
@@ -43,6 +55,12 @@ class NetworkStatusBanner extends StatelessWidget {
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
+            if (sync?.hasError == true)
+              IconButton(
+                onPressed: sync!.clearError,
+                tooltip: 'Dismiss sync error',
+                icon: const Icon(Icons.close, color: Colors.white),
+              ),
             if (controller.hasError)
               IconButton(
                 onPressed: controller.checkConnection,

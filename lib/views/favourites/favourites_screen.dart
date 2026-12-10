@@ -58,9 +58,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
     if (removed) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('${recipe.name} removed from favourites.')),
-        );
+        ..showSnackBar(SnackBar(content: Text('Favourite removal submitted.')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

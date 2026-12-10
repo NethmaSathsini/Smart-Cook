@@ -135,6 +135,16 @@ class FavouriteService {
     });
   }
 
+  Future<void> queueFavourite(String userId, FavouriteModel favourite) async {
+    _validateRecipeReference(
+      recipeId: favourite.recipeId,
+      recipeSource: favourite.recipeSource,
+    );
+    final data = favourite.toMap();
+    data['createdAt'] = FieldValue.serverTimestamp();
+    await _favourites(userId).doc(favourite.id).set(data);
+  }
+
   Future<void> removeFavourite({
     required String userId,
     required String recipeId,

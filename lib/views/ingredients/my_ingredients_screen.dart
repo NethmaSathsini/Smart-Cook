@@ -88,7 +88,11 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
 
     if (added) {
       _clearSearch();
-      _showMessage('Ingredient added successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Ingredient added successfully.',
+      );
     } else {
       _showMessage(
         controller.operationError ?? 'Unable to add the ingredient.',
@@ -134,7 +138,11 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
 
     if (updated) {
       _clearSearch();
-      _showMessage('Ingredient updated successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Ingredient updated successfully.',
+      );
     } else {
       _showMessage(
         controller.operationError ?? 'Unable to update the ingredient.',
@@ -197,7 +205,11 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
         _clearSearch();
       }
 
-      _showMessage('Ingredient deleted successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Ingredient deleted successfully.',
+      );
     } else {
       _showMessage(
         controller.operationError ?? 'Unable to delete the ingredient.',

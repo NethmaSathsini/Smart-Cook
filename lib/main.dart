@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/connectivity_controller.dart';
+import 'controllers/sync_controller.dart';
 import 'services/auth_service.dart';
 import 'services/recipe_service.dart';
 import 'views/auth/auth_gate.dart';
@@ -45,6 +46,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthController(AuthService())),
         ChangeNotifierProvider(create: (_) => ConnectivityController()),
+        ChangeNotifierProvider(create: (_) => SyncController()),
       ],
       child: SmartCookApp(recipeService: RecipeService()),
     ),

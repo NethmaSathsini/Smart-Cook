@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../../controllers/sync_controller.dart';
 import '../../controllers/favourites_controller.dart';
 import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
@@ -102,6 +103,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final authController = context.watch<AuthController?>();
 
     final userId = authController?.currentUser?.uid;
+    final sync = context.read<SyncController?>();
 
     final recipeService = widget.recipeService;
     final ingredientService = _ingredientService;
@@ -132,13 +134,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       key: ValueKey(userId),
       providers: [
         ChangeNotifierProvider(
-          create: (_) =>
-              MyRecipesController(recipeService: recipeService, userId: userId),
+          create: (_) => MyRecipesController(
+            recipeService: recipeService,
+            userId: userId,
+            syncController: sync,
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => IngredientsController(
             ingredientService: ingredientService,
             userId: userId,
+            syncController: sync,
           ),
         ),
         ChangeNotifierProvider(
@@ -149,6 +155,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           create: (_) => FavouritesController(
             favouriteService: favouriteService,
             userId: userId,
+            syncController: sync,
           ),
         ),
       ],

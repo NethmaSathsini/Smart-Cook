@@ -53,8 +53,8 @@ class RecommendationsScreen extends StatelessWidget {
 
     if (success) {
       message = wasFavourite
-          ? '${recipe.name} removed from favourites.'
-          : '${recipe.name} added to favourites.';
+          ? 'Favourite removal submitted.'
+          : 'Favourite addition submitted.';
     } else {
       message = controller.operationError ?? 'Unable to update favourites.';
     }

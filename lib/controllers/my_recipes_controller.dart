@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'sync_controller.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -10,6 +12,8 @@ class MyRecipesController extends ChangeNotifier {
   final List<RecipeModel> _recipes = [];
   final RecipeService? _recipeService;
   final String? _userId;
+  final SyncController? syncController;
+  bool lastWritePending = false;
 
   StreamSubscription<List<RecipeModel>>? _subscription;
 
@@ -27,6 +31,7 @@ class MyRecipesController extends ChangeNotifier {
     List<RecipeModel> initialRecipes = const [],
     RecipeService? recipeService,
     String? userId,
+    this.syncController,
   }) : _recipeService = recipeService,
        _userId = userId {
     if (recipeService != null && (userId == null || userId.trim().isEmpty)) {
@@ -313,7 +318,18 @@ class MyRecipesController extends ChangeNotifier {
     _notifySafely();
 
     try {
-      await operation();
+      lastWritePending = false;
+      final sync = syncController;
+      if (sync == null) {
+        await operation();
+      } else {
+        final status = await sync.executeWrite(operation);
+        lastWritePending = status == WriteStatus.pending;
+        if (status == WriteStatus.failed) {
+          _operationError = sync.errorMessage;
+          return false;
+        }
+      }
       return true;
     } catch (error) {
       _operationError = _getOperationError(error);

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'sync_controller.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -11,6 +13,8 @@ class FavouritesController extends ChangeNotifier {
   final Map<String, FavouriteModel> _favourites = {};
   final FavouriteService? _favouriteService;
   final String? _userId;
+  final SyncController? syncController;
+  bool lastWritePending = false;
 
   StreamSubscription<List<FavouriteModel>>? _subscription;
 
@@ -28,6 +32,7 @@ class FavouritesController extends ChangeNotifier {
     Iterable<FavouriteModel> initialFavourites = const [],
     FavouriteService? favouriteService,
     String? userId,
+    this.syncController,
   }) : _favouriteService = favouriteService,
        _userId = userId {
     if (favouriteService != null &&
@@ -285,7 +290,18 @@ class FavouritesController extends ChangeNotifier {
     _notifySafely();
 
     try {
-      await operation();
+      lastWritePending = false;
+      final sync = syncController;
+      if (sync == null) {
+        await operation();
+      } else {
+        final status = await sync.executeWrite(operation);
+        lastWritePending = status == WriteStatus.pending;
+        if (status == WriteStatus.failed) {
+          _operationError = sync.errorMessage;
+          return false;
+        }
+      }
 
       return true;
     } catch (error) {
@@ -340,7 +356,11 @@ class FavouritesController extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
 
-    return _executeOperation(() => service.addFavourite(userId, favourite));
+    return _executeOperation(
+      () => syncController == null
+          ? service.addFavourite(userId, favourite)
+          : service.queueFavourite(userId, favourite),
+    );
   }
 
   Future<bool> deleteFavourite({

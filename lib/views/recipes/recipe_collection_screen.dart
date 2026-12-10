@@ -99,8 +99,8 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
         if (success) {
           _showMessage(
             wasFavourite
-                ? '${recipe.name} removed from favourites.'
-                : '${recipe.name} added to favourites.',
+                ? 'Favourite removal submitted.'
+                : 'Favourite addition submitted.',
           );
         } else {
           _showMessage(

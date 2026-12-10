@@ -406,10 +406,7 @@ void main() {
       await tester.tap(removeButton);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('${rice.name} removed from favourites.'),
-        findsOneWidget,
-      );
+      expect(find.text('Favourite removal submitted.'), findsOneWidget);
     });
 
     testWidgets('FS30 - Removing last favourite shows empty state', (

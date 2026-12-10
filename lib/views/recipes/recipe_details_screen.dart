@@ -47,8 +47,8 @@ class _RecipeDetailsView extends StatelessWidget {
 
       if (success) {
         message = wasFavourite
-            ? '${recipe.name} removed from favourites.'
-            : '${recipe.name} added to favourites.';
+            ? 'Favourite removal submitted.'
+            : 'Favourite addition submitted.';
       } else {
         message =
             favouritesController.operationError ??

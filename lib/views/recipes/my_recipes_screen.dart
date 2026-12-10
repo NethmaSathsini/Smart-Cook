@@ -87,7 +87,11 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
 
     if (added) {
       _clearSearch();
-      _showMessage('Recipe added successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Recipe added successfully.',
+      );
     } else {
       _showMessage(controller.operationError ?? 'Unable to add the recipe.');
     }
@@ -134,8 +138,8 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     if (success) {
       _showMessage(
         wasFavourite
-            ? '${recipe.name} removed from favourites.'
-            : '${recipe.name} added to favourites.',
+            ? 'Favourite removal submitted.'
+            : 'Favourite addition submitted.',
       );
     } else {
       _showMessage(controller.operationError ?? 'Unable to update favourites.');
@@ -190,7 +194,11 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
 
     if (updated) {
       _clearSearch();
-      _showMessage('Recipe updated successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Recipe updated successfully.',
+      );
     } else {
       _showMessage(controller.operationError ?? 'Unable to update the recipe.');
     }
@@ -256,7 +264,11 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
         recipe.id,
       );
 
-      _showMessage('Recipe deleted successfully.');
+      _showMessage(
+        controller.lastWritePending
+            ? 'Change submitted. Awaiting server confirmation.'
+            : 'Recipe deleted successfully.',
+      );
     } else {
       _showMessage(controller.operationError ?? 'Unable to delete the recipe.');
     }
