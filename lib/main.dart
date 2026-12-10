@@ -6,10 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'controllers/auth_controller.dart';
-import 'core/constants/app_branding.dart';
-import 'core/theme/app_theme.dart';
 import 'services/auth_service.dart';
-import 'views/auth/login_screen.dart';
+import 'views/auth/auth_gate.dart';
 import 'services/recipe_service.dart';
 
 Future<void> main() async {
@@ -47,9 +45,7 @@ Future<void> main() async {
   runApp(
     ChangeNotifierProvider(
       create: (_) => AuthController(AuthService()),
-      child: SmartCookApp(
-        recipeService: RecipeService(),
-      ),
+      child: SmartCookApp(recipeService: RecipeService()),
     ),
   );
 }
@@ -57,20 +53,10 @@ Future<void> main() async {
 class SmartCookApp extends StatelessWidget {
   final RecipeService? recipeService;
 
-  const SmartCookApp({
-    super.key,
-    this.recipeService,
-  });
+  const SmartCookApp({super.key, this.recipeService});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppBranding.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: LoginScreen(
-        recipeService: recipeService,
-      ),
-    );
+    return AuthGate(recipeService: recipeService);
   }
 }

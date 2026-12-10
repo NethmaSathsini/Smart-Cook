@@ -20,6 +20,7 @@ import '../../widgets/home/account_menu.dart';
 
 import '../recipes/recipe_details_screen.dart';
 import '../auth/login_screen.dart';
+import '../auth/auth_gate.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onBrowseRecipes;
@@ -68,6 +69,7 @@ class HomeScreen extends StatelessWidget {
 
     if (success) {
       ScaffoldMessenger.of(context).clearSnackBars();
+      if (context.findAncestorWidgetOfExactType<AuthGate>() != null) return;
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(

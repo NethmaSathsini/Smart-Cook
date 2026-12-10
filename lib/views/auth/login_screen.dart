@@ -14,10 +14,12 @@ import '../../services/recipe_service.dart';
 
 class LoginScreen extends StatefulWidget {
   final RecipeService? recipeService;
+  final bool managedNavigation;
 
   const LoginScreen({
     super.key,
     this.recipeService,
+    this.managedNavigation = false,
   });
 
   @override
@@ -85,11 +87,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     if (success) {
+      if (widget.managedNavigation) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (_) => MainNavigationScreen(
-            recipeService: widget.recipeService,
-          ),
+          builder: (_) =>
+              MainNavigationScreen(recipeService: widget.recipeService),
         ),
         (route) => false,
       );
