@@ -353,7 +353,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   );
                 },
-                onFavouritePressed: (recipe) {
+                onFavouritePressed: (recipe) async {
                   if (favouritesController == null) {
                     _showMessage(
                       context,
@@ -362,11 +362,23 @@ class HomeScreen extends StatelessWidget {
                     return;
                   }
 
+                  if (!favouritesController.canModify) {
+                    _showMessage(
+                      context,
+                      favouritesController.errorMessage ??
+                          'Please wait until favourites are ready.',
+                    );
+                    return;
+                  }
+
                   final wasFavourite = favouritesController.isRecipeFavourite(
                     recipe,
                   );
 
-                  final success = favouritesController.toggleFavourite(recipe);
+                  final success = await favouritesController
+                      .toggleRecipeFavourite(recipe);
+
+                  if (!context.mounted) return;
 
                   if (success) {
                     _showMessage(
@@ -376,7 +388,11 @@ class HomeScreen extends StatelessWidget {
                           : '${recipe.name} added to favourites.',
                     );
                   } else {
-                    _showMessage(context, 'Unable to update favourites.');
+                    _showMessage(
+                      context,
+                      favouritesController.operationError ??
+                          'Unable to update favourites.',
+                    );
                   }
                 },
               ),

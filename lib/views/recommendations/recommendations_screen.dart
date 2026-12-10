@@ -34,15 +34,20 @@ class RecommendationsScreen extends StatelessWidget {
     );
   }
 
-  void _toggleFavourite(BuildContext context, RecipeModel recipe) {
+  Future<void> _toggleFavourite(
+    BuildContext context,
+    RecipeModel recipe,
+  ) async {
     final controller = context.read<FavouritesController?>();
 
-    if (controller == null) {
+    if (controller == null || !controller.canModify) {
       return;
     }
 
     final wasFavourite = controller.isRecipeFavourite(recipe);
-    final success = controller.toggleFavourite(recipe);
+    final success = await controller.toggleRecipeFavourite(recipe);
+
+    if (!context.mounted) return;
 
     final String message;
 
@@ -51,7 +56,7 @@ class RecommendationsScreen extends StatelessWidget {
           ? '${recipe.name} removed from favourites.'
           : '${recipe.name} added to favourites.';
     } else {
-      message = 'Unable to update favourites.';
+      message = controller.operationError ?? 'Unable to update favourites.';
     }
 
     ScaffoldMessenger.of(context)
@@ -338,7 +343,9 @@ class RecommendationsScreen extends StatelessWidget {
                           result.recipe,
                         ) ??
                         false,
-                    onFavouritePressed: favouritesController == null
+                    onFavouritePressed:
+                        favouritesController == null ||
+                            !favouritesController.canModify
                         ? null
                         : () => _toggleFavourite(context, result.recipe),
                     onViewRecipe: () {

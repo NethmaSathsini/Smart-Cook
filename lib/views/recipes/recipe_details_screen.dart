@@ -27,11 +27,11 @@ class RecipeDetailsScreen extends StatelessWidget {
 class _RecipeDetailsView extends StatelessWidget {
   const _RecipeDetailsView();
 
-  void _toggleFavourite(
+  Future<void> _toggleFavourite(
     BuildContext context,
     RecipeModel recipe,
     FavouritesController? favouritesController,
-  ) {
+  ) async {
     String message;
 
     if (favouritesController == null) {
@@ -39,14 +39,20 @@ class _RecipeDetailsView extends StatelessWidget {
     } else {
       final wasFavourite = favouritesController.isRecipeFavourite(recipe);
 
-      final success = favouritesController.toggleFavourite(recipe);
+      if (!favouritesController.canModify) return;
+
+      final success = await favouritesController.toggleRecipeFavourite(recipe);
+
+      if (!context.mounted) return;
 
       if (success) {
         message = wasFavourite
             ? '${recipe.name} removed from favourites.'
             : '${recipe.name} added to favourites.';
       } else {
-        message = 'Unable to update favourites.';
+        message =
+            favouritesController.operationError ??
+            'Unable to update favourites.';
       }
     }
 
@@ -254,8 +260,9 @@ class _RecipeDetailsView extends StatelessWidget {
         title: const Text('Recipe Details'),
         actions: [
           IconButton(
-            onPressed: () =>
-                _toggleFavourite(context, recipe, favouritesController),
+            onPressed: favouritesController?.canModify == false
+                ? null
+                : () => _toggleFavourite(context, recipe, favouritesController),
             tooltip: isFavourite
                 ? 'Remove from favourites'
                 : 'Add to favourites',

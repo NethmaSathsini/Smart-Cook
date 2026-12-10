@@ -43,11 +43,17 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
     controller.clearSearch();
   }
 
-  void _removeFavourite(FavouritesController controller, RecipeModel recipe) {
-    final removed = controller.removeFavourite(
+  Future<void> _removeFavourite(
+    FavouritesController controller,
+    RecipeModel recipe,
+  ) async {
+    if (!controller.canModify) return;
+    final removed = await controller.deleteFavourite(
       recipeId: recipe.id,
       recipeSource: recipe.source,
     );
+
+    if (!mounted) return;
 
     if (removed) {
       ScaffoldMessenger.of(context)
@@ -55,6 +61,14 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
         ..showSnackBar(
           SnackBar(content: Text('${recipe.name} removed from favourites.')),
         );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            controller.operationError ?? 'Unable to update favourites.',
+          ),
+        ),
+      );
     }
   }
 
@@ -101,7 +115,9 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
       servings: recipe.servings,
       isFavourite: true,
       onTap: () => _openRecipe(recipe, controller),
-      onFavouritePressed: () => _removeFavourite(controller, recipe),
+      onFavouritePressed: controller.canModify
+          ? () => _removeFavourite(controller, recipe)
+          : null,
     );
   }
 
@@ -188,7 +204,40 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (favouriteRecipes.isEmpty)
+                  if (controller.isSaving) ...[
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 16),
+                  ],
+                  if (controller.hasError)
+                    EmptyState(
+                      icon: Icons.error_outline,
+                      title: 'Unable to Load Favourites',
+                      description:
+                          controller.errorMessage ?? 'Please try again.',
+                      actionText: 'Try Again',
+                      onAction: () => controller.retry(),
+                    )
+                  else if (controller.isLoading ||
+                      (controller.hasFavourites &&
+                          (collectionController.isLoading ||
+                              myRecipesController.isLoading)))
+                    const Center(child: CircularProgressIndicator())
+                  else if (controller.hasFavourites &&
+                      favouriteRecipes.isEmpty &&
+                      (collectionController.hasError ||
+                          myRecipesController.hasError))
+                    EmptyState(
+                      icon: Icons.info_outline,
+                      title: 'Saved Recipes Unavailable',
+                      description: 'Your saved recipes could not be loaded.',
+                      actionText: 'Try Again',
+                      onAction: () {
+                        collectionController.retry();
+                        myRecipesController.retry();
+                        controller.retry();
+                      },
+                    )
+                  else if (favouriteRecipes.isEmpty)
                     EmptyState(
                       icon: Icons.favorite_border,
                       title: 'No Favourites Yet',

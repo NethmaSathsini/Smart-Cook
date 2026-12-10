@@ -7,6 +7,7 @@ import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/recipe_collection_controller.dart';
 import '../../controllers/recommendations_controller.dart';
+import '../../services/favourite_service.dart';
 import '../../services/ingredient_service.dart';
 import '../../services/recipe_service.dart';
 import '../favourites/favourites_screen.dart';
@@ -19,11 +20,13 @@ import '../recommendations/recommendations_screen.dart';
 class MainNavigationScreen extends StatefulWidget {
   final RecipeService? recipeService;
   final IngredientService? ingredientService;
+  final FavouriteService? favouriteService;
 
   const MainNavigationScreen({
     super.key,
     this.recipeService,
     this.ingredientService,
+    this.favouriteService,
   });
 
   @override
@@ -34,6 +37,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
   IngredientService? _ingredientService;
+  FavouriteService? _favouriteService;
 
   @override
   void initState() {
@@ -42,6 +46,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _ingredientService =
         widget.ingredientService ??
         (widget.recipeService != null ? IngredientService() : null);
+
+    _favouriteService =
+        widget.favouriteService ??
+        (widget.recipeService != null ? FavouriteService() : null);
   }
 
   void _onTabSelected(int index) {
@@ -97,10 +105,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final userId = authController?.currentUser?.uid;
 
     final recipeService = widget.recipeService;
-
     final ingredientService = _ingredientService;
+    final favouriteService = _favouriteService;
 
-    final isBackendEnabled = recipeService != null || ingredientService != null;
+    final isBackendEnabled =
+        recipeService != null ||
+        ingredientService != null ||
+        favouriteService != null;
 
     if (isBackendEnabled && (userId == null || userId.trim().isEmpty)) {
       return const Scaffold(
@@ -135,7 +146,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           create: (_) =>
               RecipeCollectionController(recipeService: recipeService),
         ),
-        ChangeNotifierProvider(create: (_) => FavouritesController()),
+        ChangeNotifierProvider(
+          create: (_) => FavouritesController(
+            favouriteService: favouriteService,
+            userId: userId,
+          ),
+        ),
       ],
       child: Builder(
         builder: (providerContext) {

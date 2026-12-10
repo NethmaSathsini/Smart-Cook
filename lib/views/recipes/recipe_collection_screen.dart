@@ -77,7 +77,7 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
           ),
         );
       },
-      onFavouritePressed: () {
+      onFavouritePressed: () async {
         if (favouritesController == null) {
           _showMessage('Favourite functionality will be available soon.');
           return;
@@ -85,7 +85,16 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
 
         final wasFavourite = favouritesController.isRecipeFavourite(recipe);
 
-        final success = favouritesController.toggleFavourite(recipe);
+        if (!favouritesController.canModify) {
+          _showMessage('Favourites are not ready. Please try again.');
+          return;
+        }
+
+        final success = await favouritesController.toggleRecipeFavourite(
+          recipe,
+        );
+
+        if (!mounted) return;
 
         if (success) {
           _showMessage(
@@ -94,7 +103,10 @@ class _RecipeCollectionScreenState extends State<RecipeCollectionScreen> {
                 : '${recipe.name} added to favourites.',
           );
         } else {
-          _showMessage('Unable to update favourites.');
+          _showMessage(
+            favouritesController.operationError ??
+                'Unable to update favourites.',
+          );
         }
       },
     );

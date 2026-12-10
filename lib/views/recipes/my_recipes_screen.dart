@@ -116,7 +116,7 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     );
   }
 
-  void _handleToggleFavourite(RecipeModel recipe) {
+  Future<void> _handleToggleFavourite(RecipeModel recipe) async {
     final controller = context.read<FavouritesController?>();
 
     if (controller == null) {
@@ -124,8 +124,12 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
       return;
     }
 
+    if (!controller.canModify) return;
+
     final wasFavourite = controller.isRecipeFavourite(recipe);
-    final success = controller.toggleFavourite(recipe);
+    final success = await controller.toggleRecipeFavourite(recipe);
+
+    if (!mounted) return;
 
     if (success) {
       _showMessage(
@@ -134,7 +138,7 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
             : '${recipe.name} added to favourites.',
       );
     } else {
-      _showMessage('Unable to update favourites.');
+      _showMessage(controller.operationError ?? 'Unable to update favourites.');
     }
   }
 
@@ -265,7 +269,8 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
           key: ValueKey(recipe.id),
           recipe: recipe,
           isFavourite: favouritesController?.isRecipeFavourite(recipe) ?? false,
-          onFavouritePressed: favouritesController == null
+          onFavouritePressed:
+              favouritesController == null || !favouritesController.canModify
               ? null
               : () => _handleToggleFavourite(recipe),
           onView: () => _handleViewRecipe(recipe),
