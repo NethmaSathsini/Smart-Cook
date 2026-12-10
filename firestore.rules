@@ -34,6 +34,143 @@ service cloud.firestore {
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
+    function isValidPersonalRecipe(userId) {
+  let data = request.resource.data;
+
+  return data.keys().hasAll([
+    'name',
+    'description',
+    'category',
+    'difficulty',
+    'prepTime',
+    'cookTime',
+    'servings',
+    'imagePath',
+    'ingredients',
+    'instructions',
+    'ownerId',
+    'createdAt',
+    'updatedAt',
+    'version'
+  ])
+  && data.keys().hasOnly([
+    'name',
+    'description',
+    'category',
+    'difficulty',
+    'prepTime',
+    'cookTime',
+    'servings',
+    'imagePath',
+    'ingredients',
+    'instructions',
+    'ownerId',
+    'createdAt',
+    'updatedAt',
+    'version'
+  ])
+  && data.name is string
+  && data.name.size() > 0
+  && data.name.size() <= 100
+  && data.description is string
+  && data.description.size() <= 500
+  && data.category in [
+    'Breakfast',
+    'Lunch',
+    'Dinner',
+    'Snacks',
+    'Desserts',
+    'Beverages',
+    'Other'
+  ]
+  && data.difficulty in ['Easy', 'Medium', 'Hard']
+  && data.prepTime is int
+  && data.prepTime >= 0
+  && data.cookTime is int
+  && data.cookTime >= 0
+  && data.servings is int
+  && data.servings >= 1
+  && data.servings <= 12
+  && data.imagePath is string
+  && data.ingredients is list
+  && data.ingredients.size() > 0
+  && data.instructions is list
+  && data.instructions.size() > 0
+  && data.ownerId == userId
+  && data.createdAt is timestamp
+  && data.updatedAt is timestamp
+  && data.version is int
+  && data.version >= 1;
+}
+
+function isValidIngredient() {
+  let data = request.resource.data;
+
+  return data.keys().hasAll([
+    'name',
+    'normalizedName',
+    'quantity',
+    'unit',
+    'createdAt',
+    'updatedAt',
+    'version'
+  ])
+  && data.keys().hasOnly([
+    'name',
+    'normalizedName',
+    'quantity',
+    'unit',
+    'createdAt',
+    'updatedAt',
+    'version'
+  ])
+  && data.name is string
+  && data.name.size() > 0
+  && data.name.size() <= 100
+  && data.normalizedName is string
+  && data.normalizedName.size() > 0
+  && data.normalizedName.size() <= 100
+  && data.quantity is number
+  && data.quantity > 0
+  && data.unit in [
+    'g',
+    'kg',
+    'ml',
+    'l',
+    'cup',
+    'tbsp',
+    'tsp',
+    'piece',
+    'pinch',
+    'clove',
+    'slice',
+    'Other'
+  ]
+  && data.createdAt is timestamp
+  && data.updatedAt is timestamp
+  && data.version is int
+  && data.version >= 1;
+}
+
+function isValidFavourite(favouriteId) {
+  let data = request.resource.data;
+
+  return data.keys().hasAll([
+    'recipeId',
+    'recipeSource',
+    'createdAt'
+  ])
+  && data.keys().hasOnly([
+    'recipeId',
+    'recipeSource',
+    'createdAt'
+  ])
+  && data.recipeId is string
+  && data.recipeId.size() > 0
+  && data.recipeSource in ['default', 'personal']
+  && favouriteId == data.recipeSource + '_' + data.recipeId
+  && data.createdAt == request.time;
+}
 
     match /users/{userId} {
       allow get: if isOwner(userId);
@@ -51,6 +188,59 @@ service cloud.firestore {
 
       allow list, delete: if false;
     }
+
+    match /default_recipes/{recipeId} {
+  allow read: if isAuthenticated();
+  allow create, update, delete: if false;
+}
+
+match /users/{userId}/personal_recipes/{recipeId} {
+  allow read: if isOwner(userId);
+
+  allow create: if isOwner(userId)
+    && isValidPersonalRecipe(userId)
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.version == 1;
+
+  allow update: if isOwner(userId)
+    && isValidPersonalRecipe(userId)
+    && request.resource.data.createdAt == resource.data.createdAt
+    && request.resource.data.ownerId == resource.data.ownerId
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.version == resource.data.version + 1;
+
+  allow delete: if isOwner(userId);
+}
+
+match /users/{userId}/ingredients/{ingredientId} {
+  allow read: if isOwner(userId);
+
+  allow create: if isOwner(userId)
+    && isValidIngredient()
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.version == 1;
+
+  allow update: if isOwner(userId)
+    && isValidIngredient()
+    && request.resource.data.createdAt == resource.data.createdAt
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.version == resource.data.version + 1;
+
+  allow delete: if isOwner(userId);
+}
+
+match /users/{userId}/favourites/{favouriteId} {
+  allow read: if isOwner(userId);
+
+  allow create: if isOwner(userId)
+    && isValidFavourite(favouriteId);
+
+  allow update: if false;
+
+  allow delete: if isOwner(userId);
+}
 
     match /{document=**} {
       allow read, write: if false;
