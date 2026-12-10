@@ -48,10 +48,20 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
     context.read<IngredientsController>().clearSearch();
   }
 
+  bool _canModify(IngredientsController controller) {
+    return !controller.isLoading &&
+        !controller.isSaving &&
+        !controller.hasError;
+  }
+
   Future<void> _handleAddIngredient() async {
     FocusScope.of(context).unfocus();
 
     final controller = context.read<IngredientsController>();
+
+    if (!_canModify(controller)) {
+      return;
+    }
 
     final result = await showDialog<IngredientFormData>(
       context: context,
@@ -63,20 +73,26 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
       return;
     }
 
-    final ingredientId = 'ingredient_${DateTime.now().microsecondsSinceEpoch}';
+    final ingredientId = controller.generateIngredientId();
 
-    final added = controller.addIngredient(
+    final added = await controller.createIngredient(
       id: ingredientId,
       name: result.name,
       quantity: result.quantity,
       unit: result.unit,
     );
 
+    if (!mounted) {
+      return;
+    }
+
     if (added) {
       _clearSearch();
       _showMessage('Ingredient added successfully.');
     } else {
-      _showMessage('Unable to add the ingredient.');
+      _showMessage(
+        controller.operationError ?? 'Unable to add the ingredient.',
+      );
     }
   }
 
@@ -84,6 +100,12 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
     FocusScope.of(context).unfocus();
 
     final controller = context.read<IngredientsController>();
+
+    if (!_canModify(controller)) {
+      return;
+    }
+
+    final expectedVersion = ingredient.version;
 
     final result = await showDialog<IngredientFormData>(
       context: context,
@@ -98,23 +120,36 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
       return;
     }
 
-    final updated = controller.updateIngredient(
+    final updated = await controller.saveUpdatedIngredient(
       id: ingredient.id,
       name: result.name,
       quantity: result.quantity,
       unit: result.unit,
+      expectedVersion: expectedVersion,
     );
+
+    if (!mounted) {
+      return;
+    }
 
     if (updated) {
       _clearSearch();
       _showMessage('Ingredient updated successfully.');
     } else {
-      _showMessage('Unable to update the ingredient.');
+      _showMessage(
+        controller.operationError ?? 'Unable to update the ingredient.',
+      );
     }
   }
 
   Future<void> _handleDeleteIngredient(IngredientModel ingredient) async {
     FocusScope.of(context).unfocus();
+
+    final controller = context.read<IngredientsController>();
+
+    if (!_canModify(controller)) {
+      return;
+    }
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -151,9 +186,11 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
       return;
     }
 
-    final controller = context.read<IngredientsController>();
+    final deleted = await controller.removeIngredient(ingredient.id);
 
-    final deleted = controller.deleteIngredient(ingredient.id);
+    if (!mounted) {
+      return;
+    }
 
     if (deleted) {
       if (!controller.hasIngredients) {
@@ -162,7 +199,9 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
 
       _showMessage('Ingredient deleted successfully.');
     } else {
-      _showMessage('Unable to delete the ingredient.');
+      _showMessage(
+        controller.operationError ?? 'Unable to delete the ingredient.',
+      );
     }
   }
 
@@ -170,6 +209,10 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
     FocusScope.of(context).unfocus();
 
     final controller = context.read<IngredientsController>();
+
+    if (controller.isLoading || controller.isSaving || controller.hasError) {
+      return;
+    }
 
     if (!controller.hasIngredients) {
       _showMessage('Please add at least one ingredient.');
@@ -263,6 +306,70 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
     );
   }
 
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Loading your ingredients...'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(IngredientsController controller) {
+    return EmptyState(
+      icon: Icons.error_outline,
+      title: 'Unable to Load Ingredients',
+      description:
+          controller.errorMessage ?? 'Something went wrong. Please try again.',
+      actionText: 'Retry',
+      onAction: () {
+        controller.retry();
+      },
+    );
+  }
+
+  Widget _buildIngredientsContent(
+    BuildContext context,
+    IngredientsController controller,
+  ) {
+    if (controller.isLoading) {
+      return _buildLoadingState();
+    }
+
+    if (controller.hasError) {
+      return _buildErrorState(controller);
+    }
+
+    if (!controller.hasIngredients) {
+      return EmptyState(
+        icon: Icons.kitchen_outlined,
+        title: 'No Ingredients Yet',
+        description:
+            'Add the ingredients available in '
+            'your kitchen to discover matching recipes.',
+        actionText: 'Add Your First Ingredient',
+        onAction: _handleAddIngredient,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSearchField(controller),
+        const SizedBox(height: 20),
+        _buildIngredientCount(context, controller),
+        const SizedBox(height: 16),
+        _buildIngredientList(controller),
+      ],
+    );
+  }
+
   Widget _buildRecommendationSection(
     BuildContext context,
     IngredientsController controller,
@@ -299,7 +406,9 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
             PrimaryButton(
               text: 'Find Matching Recipes',
               icon: Icons.search,
-              onPressed: controller.hasIngredients ? _handleFindRecipes : null,
+              onPressed: controller.hasIngredients && _canModify(controller)
+                  ? _handleFindRecipes
+                  : null,
             ),
           ],
         ),
@@ -348,26 +457,21 @@ class _MyIngredientsScreenState extends State<MyIngredientsScreen> {
                 PrimaryButton(
                   text: 'Add Ingredient',
                   icon: Icons.add,
-                  onPressed: _handleAddIngredient,
+                  onPressed: _canModify(controller)
+                      ? _handleAddIngredient
+                      : null,
                 ),
-                const SizedBox(height: 24),
-                if (controller.hasIngredients) ...[
-                  _buildSearchField(controller),
-                  const SizedBox(height: 20),
-                  _buildIngredientCount(context, controller),
+                if (controller.isSaving) ...[
                   const SizedBox(height: 16),
-                  _buildIngredientList(controller),
-                ] else ...[
-                  EmptyState(
-                    icon: Icons.kitchen_outlined,
-                    title: 'No Ingredients Yet',
-                    description:
-                        'Add the ingredients available in '
-                        'your kitchen to discover matching recipes.',
-                    actionText: 'Add Your First Ingredient',
-                    onAction: _handleAddIngredient,
-                  ),
+                  const LinearProgressIndicator(),
+                  const SizedBox(height: 8),
+                  const Center(child: Text('Saving changes...')),
                 ],
+                const SizedBox(height: 24),
+                AbsorbPointer(
+                  absorbing: controller.isSaving,
+                  child: _buildIngredientsContent(context, controller),
+                ),
                 const SizedBox(height: 24),
                 _buildRecommendationSection(context, controller),
               ],

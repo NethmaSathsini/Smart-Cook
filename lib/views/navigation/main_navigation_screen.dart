@@ -7,6 +7,7 @@ import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/recipe_collection_controller.dart';
 import '../../controllers/recommendations_controller.dart';
+import '../../services/ingredient_service.dart';
 import '../../services/recipe_service.dart';
 import '../favourites/favourites_screen.dart';
 import '../home/home_screen.dart';
@@ -17,8 +18,13 @@ import '../recommendations/recommendations_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final RecipeService? recipeService;
+  final IngredientService? ingredientService;
 
-  const MainNavigationScreen({super.key, this.recipeService});
+  const MainNavigationScreen({
+    super.key,
+    this.recipeService,
+    this.ingredientService,
+  });
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -26,6 +32,17 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
+
+  IngredientService? _ingredientService;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _ingredientService =
+        widget.ingredientService ??
+        (widget.recipeService != null ? IngredientService() : null);
+  }
 
   void _onTabSelected(int index) {
     if (_selectedIndex == index) {
@@ -81,7 +98,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     final recipeService = widget.recipeService;
 
-    if (recipeService != null && (userId == null || userId.trim().isEmpty)) {
+    final ingredientService = _ingredientService;
+
+    final isBackendEnabled = recipeService != null || ingredientService != null;
+
+    if (isBackendEnabled && (userId == null || userId.trim().isEmpty)) {
       return const Scaffold(
         body: SafeArea(
           child: Center(
@@ -104,7 +125,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           create: (_) =>
               MyRecipesController(recipeService: recipeService, userId: userId),
         ),
-        ChangeNotifierProvider(create: (_) => IngredientsController()),
+        ChangeNotifierProvider(
+          create: (_) => IngredientsController(
+            ingredientService: ingredientService,
+            userId: userId,
+          ),
+        ),
         ChangeNotifierProvider(
           create: (_) =>
               RecipeCollectionController(recipeService: recipeService),
