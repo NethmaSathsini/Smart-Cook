@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/ingredient_model.dart';
+import 'ingredients_controller.dart';
+import 'recipe_collection_controller.dart';
+import 'my_recipes_controller.dart';
 import '../models/recipe_model.dart';
 import '../models/recommendation_result_model.dart';
 import '../utils/ingredient_matching_algorithm.dart';
@@ -19,9 +22,16 @@ class RecommendationsController extends ChangeNotifier {
   List<RecipeModel> _personalRecipes = [];
   List<RecommendationResultModel> _recommendations = [];
 
+  final IngredientsController? ingredientsController;
+  final RecipeCollectionController? recipeCollectionController;
+  final MyRecipesController? myRecipesController;
+
   String _selectedFilter = 'All Matches';
 
   RecommendationsController({
+    this.ingredientsController,
+    this.recipeCollectionController,
+    this.myRecipesController,
     Iterable<String> availableIngredientNames = const [],
     Iterable<RecipeModel> defaultRecipes = const [],
     Iterable<RecipeModel> personalRecipes = const [],
@@ -33,6 +43,48 @@ class RecommendationsController extends ChangeNotifier {
     );
 
     _generateRecommendations();
+    ingredientsController?.addListener(_syncSources);
+    recipeCollectionController?.addListener(_syncSources);
+    myRecipesController?.addListener(_syncSources);
+    _syncSources();
+  }
+
+  bool get isLoading =>
+      (ingredientsController?.isLoading ?? false) ||
+      (recipeCollectionController?.isLoading ?? false) ||
+      (myRecipesController?.isLoading ?? false);
+
+  String? get errorMessage =>
+      ingredientsController?.errorMessage ??
+      recipeCollectionController?.errorMessage ??
+      myRecipesController?.errorMessage;
+
+  void _syncSources() {
+    updateData(
+      availableIngredientNames:
+          ingredientsController?.availableIngredientNames ??
+          _availableIngredientNames,
+      defaultRecipes: recipeCollectionController?.recipes ?? _defaultRecipes,
+      personalRecipes: myRecipesController?.recipes ?? _personalRecipes,
+    );
+  }
+
+  Future<void> retry() async {
+    await Future.wait<void>([
+      if (ingredientsController?.hasError ?? false)
+        ingredientsController!.retry(),
+      if (recipeCollectionController?.hasError ?? false)
+        recipeCollectionController!.retry(),
+      if (myRecipesController?.hasError ?? false) myRecipesController!.retry(),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    ingredientsController?.removeListener(_syncSources);
+    recipeCollectionController?.removeListener(_syncSources);
+    myRecipesController?.removeListener(_syncSources);
+    super.dispose();
   }
 
   Set<String> get availableIngredientNames =>

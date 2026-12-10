@@ -305,6 +305,30 @@ class RecommendationsScreen extends StatelessWidget {
 
     final results = controller.filteredRecommendations;
 
+    if (controller.errorMessage != null || controller.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Recommendations')),
+        body: SafeArea(
+          child: Center(
+            child: controller.errorMessage != null
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: EmptyState(
+                      icon: Icons.error_outline,
+                      title: 'Unable to Load Recommendations',
+                      description: controller.errorMessage!,
+                      actionText: 'Retry',
+                      onAction: () {
+                        controller.retry();
+                      },
+                    ),
+                  )
+                : const CircularProgressIndicator(),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Recommendations')),
       body: SafeArea(

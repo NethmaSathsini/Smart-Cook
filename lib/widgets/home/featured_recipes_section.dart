@@ -7,6 +7,9 @@ import '../recipe/recipe_card.dart';
 
 class FeaturedRecipesSection extends StatelessWidget {
   final List<RecipeModel> recipes;
+  final bool isLoading;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
   final Set<String> favouriteKeys;
   final VoidCallback onViewAll;
   final ValueChanged<RecipeModel> onRecipeTap;
@@ -19,6 +22,9 @@ class FeaturedRecipesSection extends StatelessWidget {
     required this.onRecipeTap,
     required this.onFavouritePressed,
     this.favouriteKeys = const {},
+    this.isLoading = false,
+    this.errorMessage,
+    this.onRetry,
   });
 
   @override
@@ -47,7 +53,20 @@ class FeaturedRecipesSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        if (recipes.isEmpty)
+        if (errorMessage != null)
+          Column(
+            children: [
+              Text(errorMessage!, textAlign: TextAlign.center),
+              if (onRetry != null)
+                TextButton(onPressed: onRetry, child: const Text('Retry')),
+            ],
+          )
+        else if (isLoading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (recipes.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text(

@@ -8,6 +8,8 @@ class KitchenSummaryCard extends StatelessWidget {
   final String title;
   final String description;
   final int? count;
+  final bool isLoading;
+  final bool hasError;
   final VoidCallback onTap;
 
   const KitchenSummaryCard({
@@ -17,7 +19,15 @@ class KitchenSummaryCard extends StatelessWidget {
     required this.description,
     required this.onTap,
     this.count,
+    this.isLoading = false,
+    this.hasError = false,
   });
+
+  String get countLabel => hasError
+      ? '—'
+      : isLoading
+      ? '…'
+      : count?.toString() ?? ' ';
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +61,7 @@ class KitchenSummaryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                count?.toString() ?? ' ',
-                style: AppTypography.screenHeading,
-              ),
+              Text(countLabel, style: AppTypography.screenHeading),
               const SizedBox(height: 4),
               Text(title, style: AppTypography.cardTitle),
               const SizedBox(height: 4),

@@ -120,6 +120,8 @@ class HomeScreen extends StatelessWidget {
         title: 'Ingredients',
         description: 'Available ingredients',
         count: ingredientsController?.ingredientCount ?? 0,
+        isLoading: ingredientsController?.isLoading ?? false,
+        hasError: ingredientsController?.hasError ?? false,
         onTap:
             onIngredients ??
             () =>
@@ -130,6 +132,8 @@ class HomeScreen extends StatelessWidget {
         title: 'My Recipes',
         description: 'Personal recipes',
         count: myRecipesController?.recipeCount ?? 0,
+        isLoading: myRecipesController?.isLoading ?? false,
+        hasError: myRecipesController?.hasError ?? false,
         onTap:
             onMyRecipes ??
             () => _showMessage(context, 'My Recipes will be available soon.'),
@@ -139,6 +143,8 @@ class HomeScreen extends StatelessWidget {
         title: 'Favourites',
         description: 'Saved recipes',
         count: favouritesController?.favouriteCount ?? 0,
+        isLoading: favouritesController?.isLoading ?? false,
+        hasError: favouritesController?.hasError ?? false,
         onTap:
             onFavourites ??
             () => _showMessage(context, 'Favourites will be available soon.'),
@@ -156,86 +162,122 @@ class HomeScreen extends StatelessWidget {
       ),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final hasError =
+        (ingredientsController?.hasError ?? false) ||
+        (myRecipesController?.hasError ?? false) ||
+        (favouritesController?.hasError ?? false);
+    final isLoading =
+        (ingredientsController?.isLoading ?? false) ||
+        (myRecipesController?.isLoading ?? false) ||
+        (favouritesController?.isLoading ?? false);
 
-        final columnCount = constraints.maxWidth >= 760 && textScale <= 1.2
-            ? 4
-            : constraints.maxWidth >= 300 && textScale <= 1.3
-            ? 2
-            : 1;
-
-        if (columnCount == 1) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (int i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(height: 12),
-                cards[i],
-              ],
-            ],
-          );
-        }
-
-        final cardWidth =
-            (constraints.maxWidth - (columnCount - 1) * 12) / columnCount;
-
-        final contentWidth = cardWidth - 32;
-
-        double cardHeight = 0;
-
-        for (final card in cards) {
-          final countHeight = _measureTextHeight(
-            context,
-            card.count?.toString() ?? ' ',
-            AppTypography.screenHeading,
-            contentWidth,
-          );
-
-          final titleHeight = _measureTextHeight(
-            context,
-            card.title,
-            AppTypography.cardTitle,
-            contentWidth,
-          );
-
-          final descriptionHeight = _measureTextHeight(
-            context,
-            card.description,
-            AppTypography.supportingText,
-            contentWidth,
-          );
-
-          final requiredHeight =
-              32 +
-              44 +
-              12 +
-              countHeight +
-              4 +
-              titleHeight +
-              4 +
-              descriptionHeight;
-
-          if (requiredHeight > cardHeight) {
-            cardHeight = requiredHeight;
-          }
-        }
-
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: cards.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columnCount,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            mainAxisExtent: cardHeight.ceilToDouble() + 8,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isLoading) ...[
+          const LinearProgressIndicator(),
+          const SizedBox(height: 8),
+          const Text('Loading your kitchen...'),
+          const SizedBox(height: 12),
+        ],
+        if (hasError) ...[
+          const Text('Unable to load some kitchen data.'),
+          TextButton(
+            onPressed: () async {
+              await Future.wait<void>([
+                if (ingredientsController?.hasError ?? false)
+                  ingredientsController!.retry(),
+                if (myRecipesController?.hasError ?? false)
+                  myRecipesController!.retry(),
+                if (favouritesController?.hasError ?? false)
+                  favouritesController!.retry(),
+              ]);
+            },
+            child: const Text('Retry'),
           ),
-          itemBuilder: (context, index) => cards[index],
-        );
-      },
+        ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+
+            final columnCount = constraints.maxWidth >= 760 && textScale <= 1.2
+                ? 4
+                : constraints.maxWidth >= 300 && textScale <= 1.3
+                ? 2
+                : 1;
+
+            if (columnCount == 1) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    cards[i],
+                  ],
+                ],
+              );
+            }
+
+            final cardWidth =
+                (constraints.maxWidth - (columnCount - 1) * 12) / columnCount;
+
+            final contentWidth = cardWidth - 32;
+
+            double cardHeight = 0;
+
+            for (final card in cards) {
+              final countHeight = _measureTextHeight(
+                context,
+                card.countLabel,
+                AppTypography.screenHeading,
+                contentWidth,
+              );
+
+              final titleHeight = _measureTextHeight(
+                context,
+                card.title,
+                AppTypography.cardTitle,
+                contentWidth,
+              );
+
+              final descriptionHeight = _measureTextHeight(
+                context,
+                card.description,
+                AppTypography.supportingText,
+                contentWidth,
+              );
+
+              final requiredHeight =
+                  32 +
+                  44 +
+                  12 +
+                  countHeight +
+                  4 +
+                  titleHeight +
+                  4 +
+                  descriptionHeight;
+
+              if (requiredHeight > cardHeight) {
+                cardHeight = requiredHeight;
+              }
+            }
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              itemCount: cards.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columnCount,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: cardHeight.ceilToDouble() + 8,
+              ),
+              itemBuilder: (context, index) => cards[index],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -324,6 +366,13 @@ class HomeScreen extends StatelessWidget {
 
               FeaturedRecipesSection(
                 recipes: featuredRecipes,
+                isLoading: recipeCollectionController?.isLoading ?? false,
+                errorMessage: recipeCollectionController?.errorMessage,
+                onRetry: recipeCollectionController == null
+                    ? null
+                    : () async {
+                        await recipeCollectionController.retry();
+                      },
                 favouriteKeys:
                     favouritesController?.favourites
                         .map((favourite) => favourite.id)

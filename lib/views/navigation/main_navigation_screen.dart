@@ -85,10 +85,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ChangeNotifierProvider.value(value: favouritesController),
             ChangeNotifierProvider(
               create: (_) => RecommendationsController(
-                availableIngredientNames:
-                    ingredientsController.availableIngredientNames,
-                defaultRecipes: recipeCollectionController.recipes,
-                personalRecipes: myRecipesController.recipes,
+                ingredientsController: ingredientsController,
+                recipeCollectionController: recipeCollectionController,
+                myRecipesController: myRecipesController,
               ),
             ),
           ],
