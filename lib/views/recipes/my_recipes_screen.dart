@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../controllers/favourites_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -11,7 +12,6 @@ import '../../widgets/recipe/personal_recipe_card.dart';
 import '../../widgets/recipe/recipe_search_bar.dart';
 import 'recipe_details_screen.dart';
 import 'add_edit_recipe_screen.dart';
-import '../../controllers/favourites_controller.dart';
 
 class MyRecipesScreen extends StatefulWidget {
   const MyRecipesScreen({super.key});
@@ -54,12 +54,24 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
 
     final controller = context.read<MyRecipesController>();
 
-    final recipeId = 'personal_${DateTime.now().microsecondsSinceEpoch}';
+    if (controller.isSaving) {
+      return;
+    }
+
+    final ownerId =
+        controller.userId ?? (controller.isBackendEnabled ? null : 'test_user');
+
+    if (ownerId == null || ownerId.trim().isEmpty) {
+      _showMessage('Please log in again.');
+      return;
+    }
+
+    final recipeId = controller.generateRecipeId();
 
     final recipe = await Navigator.of(context).push<RecipeModel>(
       MaterialPageRoute<RecipeModel>(
         builder: (_) =>
-            AddEditRecipeScreen(recipeId: recipeId, ownerId: 'test_user'),
+            AddEditRecipeScreen(recipeId: recipeId, ownerId: ownerId),
       ),
     );
 
@@ -67,13 +79,17 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
       return;
     }
 
-    final added = controller.addRecipe(recipe);
+    final added = await controller.createRecipe(recipe);
+
+    if (!mounted) {
+      return;
+    }
 
     if (added) {
       _clearSearch();
       _showMessage('Recipe added successfully.');
     } else {
-      _showMessage('Unable to add the recipe.');
+      _showMessage(controller.operationError ?? 'Unable to add the recipe.');
     }
   }
 
@@ -126,12 +142,24 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     FocusScope.of(context).unfocus();
 
     final controller = context.read<MyRecipesController>();
+
+    if (controller.isSaving) {
+      return;
+    }
+
     final ownerId = recipe.ownerId;
 
     if (ownerId == null || ownerId.trim().isEmpty) {
       _showMessage('Unable to identify the recipe owner.');
       return;
     }
+
+    if (controller.isBackendEnabled && ownerId != controller.userId) {
+      _showMessage('You cannot edit this recipe.');
+      return;
+    }
+
+    final expectedVersion = recipe.version;
 
     final updatedRecipe = await Navigator.of(context).push<RecipeModel>(
       MaterialPageRoute<RecipeModel>(
@@ -147,18 +175,31 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
       return;
     }
 
-    final updated = controller.updateRecipe(updatedRecipe);
+    final updated = await controller.saveUpdatedRecipe(
+      updatedRecipe,
+      expectedVersion: expectedVersion,
+    );
+
+    if (!mounted) {
+      return;
+    }
 
     if (updated) {
       _clearSearch();
       _showMessage('Recipe updated successfully.');
     } else {
-      _showMessage('Unable to update the recipe.');
+      _showMessage(controller.operationError ?? 'Unable to update the recipe.');
     }
   }
 
   Future<void> _handleDeleteRecipe(RecipeModel recipe) async {
     FocusScope.of(context).unfocus();
+
+    final controller = context.read<MyRecipesController>();
+
+    if (controller.isSaving) {
+      return;
+    }
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -196,8 +237,11 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
       return;
     }
 
-    final controller = context.read<MyRecipesController>();
-    final deleted = controller.deleteRecipe(recipe.id);
+    final deleted = await controller.removeRecipe(recipe.id);
+
+    if (!mounted) {
+      return;
+    }
 
     if (deleted && !controller.hasRecipes) {
       _clearSearch();
@@ -210,7 +254,7 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
 
       _showMessage('Recipe deleted successfully.');
     } else {
-      _showMessage('Unable to delete the recipe.');
+      _showMessage(controller.operationError ?? 'Unable to delete the recipe.');
     }
   }
 
@@ -257,6 +301,34 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     );
   }
 
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Loading your recipes...', style: AppTypography.bodyText),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(MyRecipesController controller) {
+    return EmptyState(
+      icon: Icons.error_outline,
+      title: 'Unable to Load Recipes',
+      description:
+          controller.errorMessage ??
+          'Unable to load your recipes. Please try again.',
+      actionText: 'Try Again',
+      onAction: () => controller.retry(),
+    );
+  }
+
   Widget _buildEmptyCollection() {
     return EmptyState(
       icon: Icons.menu_book_outlined,
@@ -282,6 +354,14 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
   }
 
   Widget _buildContent(MyRecipesController controller) {
+    if (controller.isLoading && !controller.hasRecipes) {
+      return _buildLoadingState();
+    }
+
+    if (controller.hasError && !controller.hasRecipes) {
+      return _buildErrorState(controller);
+    }
+
     if (!controller.hasRecipes) {
       return _buildEmptyCollection();
     }
@@ -291,6 +371,23 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (controller.hasError) ...[
+          Text(
+            controller.errorMessage!,
+            style: AppTypography.bodyText,
+            textAlign: TextAlign.center,
+          ),
+          TextButton.icon(
+            onPressed: () => controller.retry(),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try Again'),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (controller.isLoading) ...[
+          const LinearProgressIndicator(),
+          const SizedBox(height: 16),
+        ],
         RecipeSearchBar(
           controller: _searchController,
           onChanged: controller.updateSearchQuery,
@@ -335,10 +432,23 @@ class _MyRecipesScreenState extends State<MyRecipesScreen> {
                   PrimaryButton(
                     text: 'Add New Recipe',
                     icon: Icons.add,
-                    onPressed: _handleAddRecipe,
+                    onPressed: controller.isSaving ? null : _handleAddRecipe,
                   ),
+                  if (controller.isSaving) ...[
+                    const SizedBox(height: 16),
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Saving changes...',
+                      style: AppTypography.supportingText,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   const SizedBox(height: 24),
-                  _buildContent(controller),
+                  AbsorbPointer(
+                    absorbing: controller.isSaving,
+                    child: _buildContent(controller),
+                  ),
                   const SizedBox(height: 16),
                 ],
               ),

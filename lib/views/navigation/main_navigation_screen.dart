@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../controllers/auth_controller.dart';
 import '../../controllers/favourites_controller.dart';
 import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/recipe_collection_controller.dart';
 import '../../controllers/recommendations_controller.dart';
+import '../../services/recipe_service.dart';
 import '../favourites/favourites_screen.dart';
 import '../home/home_screen.dart';
 import '../ingredients/my_ingredients_screen.dart';
 import '../recipes/my_recipes_screen.dart';
 import '../recipes/recipe_collection_screen.dart';
 import '../recommendations/recommendations_screen.dart';
-import '../../services/recipe_service.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final RecipeService? recipeService;
@@ -74,13 +75,39 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authController = context.watch<AuthController?>();
+
+    final userId = authController?.currentUser?.uid;
+
+    final recipeService = widget.recipeService;
+
+    if (recipeService != null && (userId == null || userId.trim().isEmpty)) {
+      return const Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Your session has ended. Please log in again.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return MultiProvider(
+      key: ValueKey(userId),
       providers: [
-        ChangeNotifierProvider(create: (_) => MyRecipesController()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              MyRecipesController(recipeService: recipeService, userId: userId),
+        ),
         ChangeNotifierProvider(create: (_) => IngredientsController()),
         ChangeNotifierProvider(
           create: (_) =>
-              RecipeCollectionController(recipeService: widget.recipeService),
+              RecipeCollectionController(recipeService: recipeService),
         ),
         ChangeNotifierProvider(create: (_) => FavouritesController()),
       ],
