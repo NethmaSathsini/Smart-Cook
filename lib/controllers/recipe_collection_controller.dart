@@ -1,19 +1,55 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/data/sample_recipes.dart';
 import '../models/recipe_model.dart';
+import '../services/recipe_service.dart';
 
 class RecipeCollectionController extends ChangeNotifier {
-  final List<RecipeModel> _recipes = List.unmodifiable(
-    SampleRecipes.featuredRecipes,
-  );
+  final RecipeService? _recipeService;
+
+  StreamSubscription<List<RecipeModel>>? _subscription;
+
+  List<RecipeModel> _recipes = [];
 
   String _searchQuery = '';
   String _selectedCategory = 'All';
   String _selectedDifficulty = 'All';
   int? _maximumTime;
 
+  bool _isLoading = false;
+  bool _isDisposed = false;
+  String? _errorMessage;
+
+  int _subscriptionVersion = 0;
+
+  RecipeCollectionController({
+    RecipeService? recipeService,
+    List<RecipeModel>? initialRecipes,
+  }) : _recipeService = recipeService {
+    _recipes = List.unmodifiable(
+      initialRecipes ??
+          (recipeService == null
+              ? SampleRecipes.featuredRecipes
+              : <RecipeModel>[]),
+    );
+
+    if (_recipeService != null) {
+      loadRecipes();
+    }
+  }
+  RecipeService? get recipeService => _recipeService;
+
   List<RecipeModel> get recipes => _recipes;
+
+  bool get isLoading => _isLoading;
+
+  String? get errorMessage => _errorMessage;
+
+  bool get hasError => _errorMessage != null;
+
+  bool get hasRecipes => _recipes.isNotEmpty;
 
   String get searchQuery => _searchQuery;
 
@@ -67,6 +103,66 @@ class RecipeCollectionController extends ChangeNotifier {
       _selectedDifficulty != 'All' ||
       _maximumTime != null;
 
+  Future<void> loadRecipes() async {
+    final service = _recipeService;
+
+    if (service == null || _isDisposed) return;
+
+    final version = ++_subscriptionVersion;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _subscription?.cancel();
+
+      if (_isDisposed || version != _subscriptionVersion) {
+        return;
+      }
+
+      _subscription = service.watchDefaultRecipes().listen(
+        (recipes) {
+          if (_isDisposed || version != _subscriptionVersion) {
+            return;
+          }
+
+          _recipes = List.unmodifiable(recipes);
+
+          if (!categories.contains(_selectedCategory)) {
+            _selectedCategory = 'All';
+          }
+
+          _isLoading = false;
+          _errorMessage = null;
+
+          notifyListeners();
+        },
+        onError: (Object error) {
+          if (_isDisposed || version != _subscriptionVersion) {
+            return;
+          }
+
+          _isLoading = false;
+          _errorMessage = 'Unable to load recipes. Please try again.';
+
+          notifyListeners();
+        },
+      );
+    } catch (_) {
+      if (_isDisposed || version != _subscriptionVersion) {
+        return;
+      }
+
+      _isLoading = false;
+      _errorMessage = 'Unable to load recipes. Please try again.';
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> retry() => loadRecipes();
+
   void updateSearchQuery(String value) {
     if (_searchQuery == value) return;
 
@@ -107,5 +203,13 @@ class RecipeCollectionController extends ChangeNotifier {
     _maximumTime = null;
 
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _subscriptionVersion++;
+    _subscription?.cancel();
+    super.dispose();
   }
 }

@@ -12,9 +12,12 @@ import '../ingredients/my_ingredients_screen.dart';
 import '../recipes/my_recipes_screen.dart';
 import '../recipes/recipe_collection_screen.dart';
 import '../recommendations/recommendations_screen.dart';
+import '../../services/recipe_service.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  final RecipeService? recipeService;
+
+  const MainNavigationScreen({super.key, this.recipeService});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -75,7 +78,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       providers: [
         ChangeNotifierProvider(create: (_) => MyRecipesController()),
         ChangeNotifierProvider(create: (_) => IngredientsController()),
-        ChangeNotifierProvider(create: (_) => RecipeCollectionController()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              RecipeCollectionController(recipeService: widget.recipeService),
+        ),
         ChangeNotifierProvider(create: (_) => FavouritesController()),
       ],
       child: Builder(

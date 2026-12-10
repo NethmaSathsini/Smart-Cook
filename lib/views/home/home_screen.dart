@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_branding.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../widgets/home/welcome_section.dart';
-import '../../widgets/home/recommendation_banner.dart';
-import '../../widgets/home/kitchen_summary_card.dart';
 import '../../core/data/sample_recipes.dart';
-import '../../widgets/home/featured_recipes_section.dart';
-import '../../widgets/home/account_menu.dart';
-import '../recipes/recipe_details_screen.dart';
-
-import 'package:provider/provider.dart';
 
 import '../../controllers/favourites_controller.dart';
 import '../../controllers/ingredients_controller.dart';
 import '../../controllers/my_recipes_controller.dart';
 import '../../controllers/auth_controller.dart';
+import '../../controllers/recipe_collection_controller.dart';
+
+import '../../widgets/home/welcome_section.dart';
+import '../../widgets/home/recommendation_banner.dart';
+import '../../widgets/home/kitchen_summary_card.dart';
+import '../../widgets/home/featured_recipes_section.dart';
+import '../../widgets/home/account_menu.dart';
+
+import '../recipes/recipe_details_screen.dart';
 import '../auth/login_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -45,6 +47,10 @@ class HomeScreen extends StatelessWidget {
   Future<void> _handleLogout(BuildContext context) async {
     final authController = context.read<AuthController?>();
 
+    final recipeService = context
+        .read<RecipeCollectionController?>()
+        ?.recipeService;
+
     if (authController == null) {
       _showMessage(context, 'Logout functionality will be available soon.');
       return;
@@ -64,7 +70,9 @@ class HomeScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).clearSnackBars();
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(
+          builder: (_) => LoginScreen(recipeService: recipeService),
+        ),
         (route) => false,
       );
     } else {
@@ -101,7 +109,9 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildKitchenSummary(BuildContext context) {
     final favouritesController = context.watch<FavouritesController?>();
+
     final ingredientsController = context.watch<IngredientsController?>();
+
     final myRecipesController = context.watch<MyRecipesController?>();
 
     final cards = [
@@ -232,9 +242,18 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final favouritesController = context.watch<FavouritesController?>();
+
     final authController = context.watch<AuthController?>();
 
+    final recipeCollectionController = context
+        .watch<RecipeCollectionController?>();
+
+    final featuredRecipes = recipeCollectionController == null
+        ? SampleRecipes.featuredRecipes
+        : recipeCollectionController.recipes.take(2).toList();
+
     final profileName = authController?.currentProfile?.fullName.trim();
+
     final displayName = authController?.currentUser?.displayName?.trim();
 
     final userName = profileName != null && profileName.isNotEmpty
@@ -281,7 +300,9 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               WelcomeSection(userName: userName),
+
               const SizedBox(height: 24),
+
               RecommendationBanner(
                 onPressed:
                     onFindRecipes ??
@@ -290,14 +311,19 @@ class HomeScreen extends StatelessWidget {
                       'Recipe recommendations will be available soon.',
                     ),
               ),
+
               const SizedBox(height: 24),
+
               const Text('Your Kitchen', style: AppTypography.sectionHeading),
+
               const SizedBox(height: 16),
+
               _buildKitchenSummary(context),
+
               const SizedBox(height: 24),
 
               FeaturedRecipesSection(
-                recipes: SampleRecipes.featuredRecipes,
+                recipes: featuredRecipes,
                 favouriteKeys:
                     favouritesController?.favourites
                         .map((favourite) => favourite.id)

@@ -10,6 +10,7 @@ import 'core/constants/app_branding.dart';
 import 'core/theme/app_theme.dart';
 import 'services/auth_service.dart';
 import 'views/auth/login_screen.dart';
+import 'services/recipe_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,13 +47,20 @@ Future<void> main() async {
   runApp(
     ChangeNotifierProvider(
       create: (_) => AuthController(AuthService()),
-      child: const SmartCookApp(),
+      child: SmartCookApp(
+        recipeService: RecipeService(),
+      ),
     ),
   );
 }
 
 class SmartCookApp extends StatelessWidget {
-  const SmartCookApp({super.key});
+  final RecipeService? recipeService;
+
+  const SmartCookApp({
+    super.key,
+    this.recipeService,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +68,9 @@ class SmartCookApp extends StatelessWidget {
       title: AppBranding.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const LoginScreen(),
+      home: LoginScreen(
+        recipeService: recipeService,
+      ),
     );
   }
 }

@@ -10,9 +10,15 @@ import '../../widgets/common/password_field.dart';
 import '../../widgets/common/primary_button.dart';
 import '../navigation/main_navigation_screen.dart';
 import 'register_screen.dart';
+import '../../services/recipe_service.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final RecipeService? recipeService;
+
+  const LoginScreen({
+    super.key,
+    this.recipeService,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -80,7 +86,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (success) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        MaterialPageRoute(
+          builder: (_) => MainNavigationScreen(
+            recipeService: widget.recipeService,
+          ),
+        ),
         (route) => false,
       );
     } else {

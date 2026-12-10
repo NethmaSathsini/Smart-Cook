@@ -1,0 +1,558 @@
+[
+  {
+    "id": "recipe_001",
+    "name": "Vegetable Fried Rice",
+    "description": "A quick and delicious rice recipe with fresh vegetables.",
+    "category": "Lunch",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 15,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Cooked Rice", "normalizedName": "cooked rice", "quantity": 2, "unit": "cup"},
+      {"name": "Carrot", "normalizedName": "carrot", "quantity": 1, "unit": "piece"},
+      {"name": "Green Peas", "normalizedName": "green peas", "quantity": 0.5, "unit": "cup"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash and chop the carrot into small pieces.",
+      "Heat the oil in a frying pan over medium heat.",
+      "Add the carrot and green peas and cook until tender.",
+      "Add the cooked rice and mix well.",
+      "Add salt and stir-fry until thoroughly heated.",
+      "Serve warm."
+    ]
+  },
+  {
+    "id": "recipe_002",
+    "name": "Vegetable Pasta",
+    "description": "A simple pasta recipe made with colourful vegetables.",
+    "category": "Dinner",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 20,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Pasta", "normalizedName": "pasta", "quantity": 200, "unit": "g"},
+      {"name": "Carrot", "normalizedName": "carrot", "quantity": 1, "unit": "piece"},
+      {"name": "Bell Pepper", "normalizedName": "bell pepper", "quantity": 1, "unit": "piece"},
+      {"name": "Tomato", "normalizedName": "tomato", "quantity": 2, "unit": "piece"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Cook the pasta according to the package instructions and drain.",
+      "Wash and chop the vegetables.",
+      "Heat the oil in a frying pan.",
+      "Add the vegetables and cook until tender.",
+      "Add the cooked pasta and salt.",
+      "Mix well and serve warm."
+    ]
+  },
+  {
+    "id": "recipe_003",
+    "name": "Egg Sandwich",
+    "description": "An easy breakfast sandwich filled with boiled eggs and mayonnaise.",
+    "category": "Breakfast",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 12,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Bread", "normalizedName": "bread", "quantity": 4, "unit": "slice"},
+      {"name": "Egg", "normalizedName": "egg", "quantity": 2, "unit": "piece"},
+      {"name": "Mayonnaise", "normalizedName": "mayonnaise", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.25, "unit": "tsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.25, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Boil the eggs until the whites and yolks are firm.",
+      "Allow the eggs to cool and remove the shells.",
+      "Mash the eggs in a bowl.",
+      "Add mayonnaise, salt and black pepper and mix well.",
+      "Spread the egg mixture over two bread slices.",
+      "Cover with the remaining bread slices and serve."
+    ]
+  },
+  {
+    "id": "recipe_004",
+    "name": "Banana Pancakes",
+    "description": "Soft and simple banana pancakes for a quick breakfast.",
+    "category": "Breakfast",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 15,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Banana", "normalizedName": "banana", "quantity": 2, "unit": "piece"},
+      {"name": "Egg", "normalizedName": "egg", "quantity": 1, "unit": "piece"},
+      {"name": "Flour", "normalizedName": "flour", "quantity": 100, "unit": "g"},
+      {"name": "Milk", "normalizedName": "milk", "quantity": 80, "unit": "ml"},
+      {"name": "Baking Powder", "normalizedName": "baking powder", "quantity": 1, "unit": "tsp"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 1, "unit": "tbsp"}
+    ],
+    "instructions": [
+      "Peel and mash the bananas in a bowl.",
+      "Add the egg and milk and mix well.",
+      "Add flour and baking powder to form a batter.",
+      "Heat a lightly oiled frying pan over medium heat.",
+      "Pour small portions of batter into the pan.",
+      "Cook both sides until golden and fully cooked.",
+      "Repeat with the remaining batter and serve."
+    ]
+  },
+  {
+    "id": "recipe_005",
+    "name": "Vegetable Omelette",
+    "description": "A simple egg omelette prepared with fresh vegetables.",
+    "category": "Breakfast",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 10,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Egg", "normalizedName": "egg", "quantity": 3, "unit": "piece"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Tomato", "normalizedName": "tomato", "quantity": 1, "unit": "piece"},
+      {"name": "Bell Pepper", "normalizedName": "bell pepper", "quantity": 0.5, "unit": "piece"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 1, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.25, "unit": "tsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.25, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash and finely chop the vegetables.",
+      "Crack the eggs into a bowl and beat well.",
+      "Add the vegetables, salt and black pepper.",
+      "Heat the oil in a frying pan.",
+      "Pour the egg mixture into the pan.",
+      "Cook over medium-low heat until the egg is fully set.",
+      "Fold the omelette and serve warm."
+    ]
+  },
+  {
+    "id": "recipe_006",
+    "name": "Milk Rice",
+    "description": "Traditional Sri Lankan rice cooked with coconut milk.",
+    "category": "Breakfast",
+    "difficulty": "Medium",
+    "prepTime": 10,
+    "cookTime": 35,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Rice", "normalizedName": "rice", "quantity": 2, "unit": "cup"},
+      {"name": "Coconut Milk", "normalizedName": "coconut milk", "quantity": 250, "unit": "ml"},
+      {"name": "Water", "normalizedName": "water", "quantity": 750, "unit": "ml"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 1, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash the rice thoroughly and drain.",
+      "Place the rice and water in a saucepan.",
+      "Cook until the rice becomes soft and most of the water is absorbed.",
+      "Add coconut milk and salt.",
+      "Cook over low heat while stirring occasionally until the mixture thickens.",
+      "Transfer the milk rice to a clean flat plate and flatten the surface.",
+      "Allow it to cool slightly before cutting into pieces."
+    ]
+  },
+  {
+    "id": "recipe_007",
+    "name": "Dhal Curry",
+    "description": "A traditional lentil curry made with coconut milk and spices.",
+    "category": "Lunch",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 25,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Red Lentils", "normalizedName": "red lentils", "quantity": 200, "unit": "g"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Garlic", "normalizedName": "garlic", "quantity": 2, "unit": "clove"},
+      {"name": "Coconut Milk", "normalizedName": "coconut milk", "quantity": 150, "unit": "ml"},
+      {"name": "Water", "normalizedName": "water", "quantity": 400, "unit": "ml"},
+      {"name": "Turmeric Powder", "normalizedName": "turmeric powder", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Curry Powder", "normalizedName": "curry powder", "quantity": 1, "unit": "tsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash the red lentils thoroughly.",
+      "Chop the onion and garlic.",
+      "Place the lentils, onion, garlic, turmeric powder, curry powder and water in a saucepan.",
+      "Cook over medium heat until the lentils become soft.",
+      "Add coconut milk and salt.",
+      "Simmer over low heat until the curry reaches the desired thickness.",
+      "Serve warm with rice or bread."
+    ]
+  },
+  {
+    "id": "recipe_008",
+    "name": "Chicken Curry",
+    "description": "A flavourful chicken curry prepared with coconut milk and spices.",
+    "category": "Lunch",
+    "difficulty": "Medium",
+    "prepTime": 15,
+    "cookTime": 35,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Chicken", "normalizedName": "chicken", "quantity": 500, "unit": "g"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Garlic", "normalizedName": "garlic", "quantity": 3, "unit": "clove"},
+      {"name": "Tomato", "normalizedName": "tomato", "quantity": 1, "unit": "piece"},
+      {"name": "Coconut Milk", "normalizedName": "coconut milk", "quantity": 200, "unit": "ml"},
+      {"name": "Water", "normalizedName": "water", "quantity": 150, "unit": "ml"},
+      {"name": "Curry Powder", "normalizedName": "curry powder", "quantity": 2, "unit": "tbsp"},
+      {"name": "Chilli Powder", "normalizedName": "chilli powder", "quantity": 1, "unit": "tsp"},
+      {"name": "Turmeric Powder", "normalizedName": "turmeric powder", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 1, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Cut the chicken into evenly sized pieces without washing the raw chicken.",
+      "Mix the chicken with curry powder, chilli powder, turmeric powder and salt.",
+      "Chop the onion, garlic and tomato.",
+      "Heat the oil and cook the onion and garlic until softened.",
+      "Add the chicken and stir for several minutes.",
+      "Add tomato and water, cover and simmer.",
+      "Add coconut milk and continue cooking until the sauce thickens and the chicken reaches an internal temperature of 74 degrees Celsius.",
+      "Serve warm with rice."
+    ]
+  },
+  {
+    "id": "recipe_009",
+    "name": "Potato Curry",
+    "description": "A mild potato curry cooked with coconut milk and spices.",
+    "category": "Lunch",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 25,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Potato", "normalizedName": "potato", "quantity": 4, "unit": "piece"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Coconut Milk", "normalizedName": "coconut milk", "quantity": 200, "unit": "ml"},
+      {"name": "Water", "normalizedName": "water", "quantity": 250, "unit": "ml"},
+      {"name": "Turmeric Powder", "normalizedName": "turmeric powder", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Curry Powder", "normalizedName": "curry powder", "quantity": 1, "unit": "tsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash, peel and cut the potatoes into small pieces.",
+      "Chop the onion.",
+      "Place the potatoes, onion, turmeric powder, curry powder and water in a saucepan.",
+      "Cook until the potatoes become tender.",
+      "Add coconut milk and salt.",
+      "Simmer until the curry thickens slightly.",
+      "Serve warm."
+    ]
+  },
+  {
+    "id": "recipe_010",
+    "name": "Coconut Sambol",
+    "description": "A traditional Sri Lankan coconut side dish with chilli and lime.",
+    "category": "Other",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 0,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Grated Coconut", "normalizedName": "grated coconut", "quantity": 150, "unit": "g"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Chilli Powder", "normalizedName": "chilli powder", "quantity": 1, "unit": "tsp"},
+      {"name": "Lime", "normalizedName": "lime", "quantity": 1, "unit": "piece"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Finely chop the onion.",
+      "Place the grated coconut in a clean bowl.",
+      "Add onion, chilli powder and salt.",
+      "Mix the ingredients thoroughly.",
+      "Squeeze the lime juice into the mixture.",
+      "Mix again and serve fresh."
+    ]
+  },
+  {
+    "id": "recipe_011",
+    "name": "Egg Fried Rice",
+    "description": "A quick fried rice recipe prepared with eggs and vegetables.",
+    "category": "Dinner",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 15,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Cooked Rice", "normalizedName": "cooked rice", "quantity": 2, "unit": "cup"},
+      {"name": "Egg", "normalizedName": "egg", "quantity": 2, "unit": "piece"},
+      {"name": "Carrot", "normalizedName": "carrot", "quantity": 1, "unit": "piece"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Soy Sauce", "normalizedName": "soy sauce", "quantity": 1, "unit": "tbsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.25, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash and chop the carrot and onion.",
+      "Heat half the oil in a frying pan.",
+      "Beat the eggs and scramble them until fully cooked.",
+      "Remove the eggs and heat the remaining oil.",
+      "Add the vegetables and cook until tender.",
+      "Add the cooked rice, scrambled eggs, soy sauce and black pepper.",
+      "Stir-fry until thoroughly heated and serve."
+    ]
+  },
+  {
+    "id": "recipe_012",
+    "name": "Vegetable Noodles",
+    "description": "An easy noodle dish made with vegetables and soy sauce.",
+    "category": "Dinner",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 15,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Noodles", "normalizedName": "noodles", "quantity": 200, "unit": "g"},
+      {"name": "Carrot", "normalizedName": "carrot", "quantity": 1, "unit": "piece"},
+      {"name": "Cabbage", "normalizedName": "cabbage", "quantity": 100, "unit": "g"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Garlic", "normalizedName": "garlic", "quantity": 2, "unit": "clove"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Soy Sauce", "normalizedName": "soy sauce", "quantity": 2, "unit": "tbsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.25, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Cook the noodles according to the package instructions and drain.",
+      "Wash and slice the vegetables.",
+      "Heat the oil in a frying pan.",
+      "Add the onion and garlic and cook briefly.",
+      "Add the carrot and cabbage and stir-fry until tender.",
+      "Add the noodles, soy sauce and black pepper.",
+      "Mix well and serve warm."
+    ]
+  },
+  {
+    "id": "recipe_013",
+    "name": "Chicken Pasta",
+    "description": "A filling pasta dish with chicken and a simple tomato sauce.",
+    "category": "Dinner",
+    "difficulty": "Medium",
+    "prepTime": 15,
+    "cookTime": 25,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Pasta", "normalizedName": "pasta", "quantity": 200, "unit": "g"},
+      {"name": "Chicken", "normalizedName": "chicken", "quantity": 250, "unit": "g"},
+      {"name": "Tomato", "normalizedName": "tomato", "quantity": 3, "unit": "piece"},
+      {"name": "Onion", "normalizedName": "onion", "quantity": 1, "unit": "piece"},
+      {"name": "Garlic", "normalizedName": "garlic", "quantity": 2, "unit": "clove"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Cook the pasta according to the package instructions and drain.",
+      "Cut the chicken into small pieces without washing the raw chicken.",
+      "Chop the tomato, onion and garlic.",
+      "Heat the oil and cook the onion and garlic until softened.",
+      "Add the chicken and cook until browned.",
+      "Add tomato, salt and black pepper and simmer to form a sauce.",
+      "Continue cooking until the chicken reaches an internal temperature of 74 degrees Celsius.",
+      "Add the cooked pasta, mix well and serve."
+    ]
+  },
+  {
+    "id": "recipe_014",
+    "name": "French Toast",
+    "description": "Golden breakfast toast prepared with eggs, milk and sugar.",
+    "category": "Breakfast",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 10,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Bread", "normalizedName": "bread", "quantity": 4, "unit": "slice"},
+      {"name": "Egg", "normalizedName": "egg", "quantity": 2, "unit": "piece"},
+      {"name": "Milk", "normalizedName": "milk", "quantity": 60, "unit": "ml"},
+      {"name": "Sugar", "normalizedName": "sugar", "quantity": 1, "unit": "tbsp"},
+      {"name": "Butter", "normalizedName": "butter", "quantity": 1, "unit": "tbsp"}
+    ],
+    "instructions": [
+      "Beat the eggs in a shallow bowl.",
+      "Add milk and sugar and mix well.",
+      "Dip each bread slice into the egg mixture.",
+      "Heat the butter in a frying pan over medium-low heat.",
+      "Cook the bread on both sides until golden and the egg mixture is fully cooked.",
+      "Serve warm."
+    ]
+  },
+  {
+    "id": "recipe_015",
+    "name": "Potato Wedges",
+    "description": "Crispy baked potato wedges seasoned with simple spices.",
+    "category": "Snacks",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 35,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Potato", "normalizedName": "potato", "quantity": 3, "unit": "piece"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.5, "unit": "tsp"},
+      {"name": "Chilli Powder", "normalizedName": "chilli powder", "quantity": 0.5, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Preheat the oven to 200 degrees Celsius.",
+      "Wash the potatoes and cut them into evenly sized wedges.",
+      "Dry the wedges using a clean kitchen towel.",
+      "Mix the wedges with oil, salt, black pepper and chilli powder.",
+      "Arrange them in a single layer on a baking tray.",
+      "Bake for 30 to 35 minutes, turning halfway through, until golden and tender.",
+      "Serve warm."
+    ]
+  },
+  {
+    "id": "recipe_016",
+    "name": "Vegetable Sandwich",
+    "description": "A fresh sandwich filled with vegetables and mayonnaise.",
+    "category": "Snacks",
+    "difficulty": "Easy",
+    "prepTime": 10,
+    "cookTime": 0,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Bread", "normalizedName": "bread", "quantity": 4, "unit": "slice"},
+      {"name": "Cucumber", "normalizedName": "cucumber", "quantity": 0.5, "unit": "piece"},
+      {"name": "Tomato", "normalizedName": "tomato", "quantity": 1, "unit": "piece"},
+      {"name": "Carrot", "normalizedName": "carrot", "quantity": 1, "unit": "piece"},
+      {"name": "Mayonnaise", "normalizedName": "mayonnaise", "quantity": 2, "unit": "tbsp"},
+      {"name": "Salt", "normalizedName": "salt", "quantity": 0.25, "unit": "tsp"},
+      {"name": "Black Pepper", "normalizedName": "black pepper", "quantity": 0.25, "unit": "tsp"}
+    ],
+    "instructions": [
+      "Wash all the vegetables thoroughly.",
+      "Slice the cucumber and tomato and grate the carrot.",
+      "Spread mayonnaise over the bread slices.",
+      "Arrange the vegetables on two bread slices.",
+      "Add salt and black pepper.",
+      "Cover with the remaining bread slices and serve."
+    ]
+  },
+  {
+    "id": "recipe_017",
+    "name": "Fruit Salad",
+    "description": "A refreshing dessert made with a mixture of fresh fruits.",
+    "category": "Desserts",
+    "difficulty": "Easy",
+    "prepTime": 15,
+    "cookTime": 0,
+    "servings": 4,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Banana", "normalizedName": "banana", "quantity": 2, "unit": "piece"},
+      {"name": "Apple", "normalizedName": "apple", "quantity": 2, "unit": "piece"},
+      {"name": "Papaya", "normalizedName": "papaya", "quantity": 200, "unit": "g"},
+      {"name": "Pineapple", "normalizedName": "pineapple", "quantity": 150, "unit": "g"},
+      {"name": "Orange", "normalizedName": "orange", "quantity": 1, "unit": "piece"},
+      {"name": "Lime", "normalizedName": "lime", "quantity": 0.5, "unit": "piece"}
+    ],
+    "instructions": [
+      "Wash all the fruits thoroughly.",
+      "Peel the bananas, papaya, pineapple and orange.",
+      "Remove any seeds and cut the fruits into bite-sized pieces.",
+      "Place the prepared fruits in a large bowl.",
+      "Add freshly squeezed lime juice and mix gently.",
+      "Serve immediately or refrigerate until ready to serve."
+    ]
+  },
+  {
+    "id": "recipe_018",
+    "name": "Chocolate Mug Cake",
+    "description": "A quick chocolate cake prepared in a microwave-safe mug.",
+    "category": "Desserts",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 2,
+    "servings": 1,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Flour", "normalizedName": "flour", "quantity": 4, "unit": "tbsp"},
+      {"name": "Cocoa Powder", "normalizedName": "cocoa powder", "quantity": 2, "unit": "tbsp"},
+      {"name": "Sugar", "normalizedName": "sugar", "quantity": 2, "unit": "tbsp"},
+      {"name": "Baking Powder", "normalizedName": "baking powder", "quantity": 0.25, "unit": "tsp"},
+      {"name": "Milk", "normalizedName": "milk", "quantity": 4, "unit": "tbsp"},
+      {"name": "Oil", "normalizedName": "oil", "quantity": 1, "unit": "tbsp"}
+    ],
+    "instructions": [
+      "Place flour, cocoa powder, sugar and baking powder in a large microwave-safe mug.",
+      "Mix the dry ingredients thoroughly.",
+      "Add milk and oil.",
+      "Stir until a smooth batter forms.",
+      "Microwave on high for approximately 60 to 90 seconds.",
+      "Continue cooking in short intervals if needed until no wet batter remains.",
+      "Allow the mug cake to cool slightly before serving."
+    ]
+  },
+  {
+    "id": "recipe_019",
+    "name": "Banana Milkshake",
+    "description": "A creamy and refreshing drink made with bananas and milk.",
+    "category": "Beverages",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 0,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Banana", "normalizedName": "banana", "quantity": 2, "unit": "piece"},
+      {"name": "Milk", "normalizedName": "milk", "quantity": 400, "unit": "ml"},
+      {"name": "Sugar", "normalizedName": "sugar", "quantity": 1, "unit": "tbsp"},
+      {"name": "Ice", "normalizedName": "ice", "quantity": 4, "unit": "piece"}
+    ],
+    "instructions": [
+      "Peel and slice the bananas.",
+      "Place the bananas in a blender.",
+      "Add milk, sugar and ice.",
+      "Blend until smooth and creamy.",
+      "Pour into two glasses and serve immediately."
+    ]
+  },
+  {
+    "id": "recipe_020",
+    "name": "Lemon Juice",
+    "description": "A simple and refreshing homemade lemon drink.",
+    "category": "Beverages",
+    "difficulty": "Easy",
+    "prepTime": 5,
+    "cookTime": 0,
+    "servings": 2,
+    "imagePath": "",
+    "ingredients": [
+      {"name": "Lemon", "normalizedName": "lemon", "quantity": 2, "unit": "piece"},
+      {"name": "Water", "normalizedName": "water", "quantity": 400, "unit": "ml"},
+      {"name": "Sugar", "normalizedName": "sugar", "quantity": 2, "unit": "tbsp"},
+      {"name": "Ice", "normalizedName": "ice", "quantity": 4, "unit": "piece"}
+    ],
+    "instructions": [
+      "Wash the lemons thoroughly.",
+      "Cut the lemons and squeeze out the juice.",
+      "Remove the seeds from the juice.",
+      "Add water and sugar and stir until the sugar dissolves.",
+      "Pour into glasses and add ice.",
+      "Serve chilled."
+    ]
+  }
+]

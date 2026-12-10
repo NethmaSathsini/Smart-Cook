@@ -63,3 +63,5 @@ app.*.map.json
 
 # Android generated build files
 /android/build/
+
+/scripts/node_modules/
