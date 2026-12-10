@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../../controllers/connectivity_controller.dart';
+import '../../widgets/common/network_status_banner.dart';
 import '../../core/constants/app_branding.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/recipe_service.dart';
@@ -46,6 +48,21 @@ class _AuthGateState extends State<AuthGate> {
           title: AppBranding.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          builder: (context, child) {
+            final connectivity = context.watch<ConnectivityController?>();
+            if (_activeUid == null || connectivity == null) {
+              return child ?? const SizedBox.shrink();
+            }
+            return SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  NetworkStatusBanner(controller: connectivity),
+                  Expanded(child: child ?? const SizedBox.shrink()),
+                ],
+              ),
+            );
+          },
           home: initializing
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))
               : _activeUid == null
